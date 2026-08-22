@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  GitFork, 
-  FileText, 
-  BookOpen, 
-  BookMarked, 
-  CircleHelp 
+import {
+  ArrowRight,
+  GitFork,
+  FileText,
+  BookMarked,
+  CircleHelp
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"timeline" | "write">("timeline");
@@ -64,43 +64,43 @@ export default function Home() {
   }, [displayText, isDeleting, roleIndex]);
 
   const nodes = [
-    { 
-      id: "node-1", 
-      title: "Act I: Inciting Incident", 
-      x: 20, 
-      y: 85, 
-      w: 155, 
-      h: 64, 
+    {
+      id: "node-1",
+      title: "Act I: Inciting Incident",
+      x: 20,
+      y: 85,
+      w: 155,
+      h: 64,
       chapter: "Chapter 1",
       sample: "The rain broke against the arched glass of the observatory, drumming a rhythm that drowned out the hum of the city below. Kael pressed his palm against the copper console.\n\nThe timeline sequence was already unspooling: twelve minutes before the archives ignited, seven before the signal reached the outer rim."
     },
-    { 
-      id: "node-2", 
-      title: "Act II: Turning Point", 
-      x: 235, 
-      y: 25, 
-      w: 155, 
-      h: 64, 
+    {
+      id: "node-2",
+      title: "Act II: Turning Point",
+      x: 235,
+      y: 25,
+      w: 155,
+      h: 64,
       chapter: "Chapter 4",
       sample: "Seline stood at the edge of the suspended platform, her cipher-blade unholstered. The council's seal had been breached from within.\n\n'If you trigger the sequence now,' she warned, 'you sever the temporal bridge for every sector beyond the perimeter.'"
     },
-    { 
-      id: "node-3", 
-      title: "Act II: The Descent", 
-      x: 235, 
-      y: 145, 
-      w: 155, 
-      h: 64, 
+    {
+      id: "node-3",
+      title: "Act II: The Descent",
+      x: 235,
+      y: 145,
+      w: 155,
+      h: 64,
       chapter: "Chapter 6",
       sample: "Deep within the lower conduits, the energy surge manifested as localized gravity fractures. Loose bolts drifted upward like embers in reverse.\n\nKael calibrated the dampener field, watching the chronometer tick down by milliseconds."
     },
-    { 
-      id: "node-4", 
-      title: "Act III: The Climax", 
-      x: 450, 
-      y: 85, 
-      w: 155, 
-      h: 64, 
+    {
+      id: "node-4",
+      title: "Act III: The Climax",
+      x: 450,
+      y: 85,
+      w: 155,
+      h: 64,
       chapter: "Chapter 9",
       sample: "Light flooded the fractured chamber as the celestial beacon aligned. Every alternate thread dissolved into a single present.\n\nThere was no going back to the old world. The architecture of history had been rewritten."
     }
@@ -127,14 +127,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-800 selection:text-zinc-100 font-mono text-sm antialiased flex flex-col justify-between">
-      {/* 
-      THESIS: WriteBuilder is the simplest creative workspace combining a 2D node-based plot timeline with a distraction-free manuscript editor.
-      OWN-WORLD: Minimalist darkroom aesthetic directly referencing the app's UI: obsidian zinc (#09090b), amber accent (#f59e0b), monospace UI, serif prose.
-      STORY: Writers see the actual app tools—Timeline Node Canvas and Prose Editor—with authentic connected bezier edges and header navigation.
-      FIRST VIEWPORT: Clean title, tagline, open source navigation with icons, direct CTA, and live interactive node/write studio preview.
-      FORM: Ultra-simple authentic app reference; seed key a8c36a4a.
-      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
-      */}
+
 
       {/* Header */}
       <header className="w-full border-b border-zinc-800/80 bg-zinc-950 px-6 py-3.5">
@@ -144,30 +137,24 @@ export default function Home() {
           </Link>
 
           <nav className="flex items-center gap-1.5 sm:gap-2.5 text-xs font-mono">
-            <Link 
-              href="/docs" 
-              className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
-            >
-              <BookOpen size={13} className="text-zinc-400" />
-              <span>Docs</span>
-            </Link>
-            <Link 
-              href="/user-guide" 
+
+            <Link
+              href="/user-guide"
               className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
             >
               <BookMarked size={13} className="text-zinc-400" />
               <span>User Guide</span>
             </Link>
-            <Link 
-              href="/faq" 
+            <Link
+              href="/user-guide#faq"
               className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
             >
               <CircleHelp size={13} className="text-zinc-400" />
               <span>FAQ</span>
             </Link>
-            <a 
-              href="https://github.com/lm-vicente-j/WriteBuilder" 
-              target="_blank" 
+            <a
+              href="https://github.com/lm-vicente-j/WriteBuilder"
+              target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
             >
@@ -197,13 +184,13 @@ export default function Home() {
 
       {/* Hero & Interactive Showcase */}
       <main className="mx-auto max-w-5xl px-6 py-12 flex-1 flex flex-col justify-center w-full">
-        
+
         {/* Title & Tagline */}
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900/90 px-3 py-1 text-xs font-mono text-zinc-400 mb-5">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             <span>Built for</span>
-            <span className="font-semibold text-amber-400 min-w-[100px] text-left inline-block">
+            <span className="font-semibold text-amber-400 min-w-25 text-left inline-block">
               {displayText}
               <span className="inline-block w-1.5 h-3 bg-amber-400 ml-0.5 animate-pulse align-middle" />
             </span>
@@ -228,7 +215,7 @@ export default function Home() {
 
         {/* Live Studio Interactive Preview */}
         <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 shadow-2xl overflow-hidden">
-          
+
           {/* Top Bar (matching TopToolbar) */}
           <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2.5 text-xs">
             <div className="flex items-center gap-2 text-zinc-400">
@@ -240,22 +227,20 @@ export default function Home() {
             <div className="flex items-center rounded border border-zinc-800 bg-zinc-900 p-0.5">
               <button
                 onClick={() => setActiveTab("timeline")}
-                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${
-                  activeTab === "timeline"
+                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${activeTab === "timeline"
                     ? "bg-zinc-800 text-amber-400 font-semibold"
                     : "text-zinc-400 hover:text-zinc-200"
-                }`}
+                  }`}
               >
                 <GitFork size={12} />
                 <span>Timeline</span>
               </button>
               <button
                 onClick={() => setActiveTab("write")}
-                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${
-                  activeTab === "write"
+                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${activeTab === "write"
                     ? "bg-zinc-800 text-amber-400 font-semibold"
                     : "text-zinc-400 hover:text-zinc-200"
-                }`}
+                  }`}
               >
                 <FileText size={12} />
                 <span>Write</span>
@@ -265,7 +250,7 @@ export default function Home() {
 
           {/* Canvas or Editor Area */}
           <div className="min-h-[300px] sm:min-h-[340px] bg-zinc-950 relative flex flex-col justify-between">
-            
+
             {/* View 1: Connected 2D Node Canvas */}
             {activeTab === "timeline" && (
               <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between relative overflow-hidden select-none">
@@ -274,13 +259,13 @@ export default function Home() {
 
                 {/* 2D Canvas Container with perfectly aligned SVG & Nodes */}
                 <div className="relative w-full h-[240px] overflow-hidden my-auto">
-                  
+
                   {/* SVG Connecting Edges */}
                   <svg className="absolute inset-0 h-full w-full pointer-events-none z-0">
                     {edges.map((e, idx) => {
                       const fromN = nodes.find((n) => n.id === e.from)!;
                       const toN = nodes.find((n) => n.id === e.to)!;
-                      
+
                       // Node 1 right port -> Node 2 left port
                       const startX = fromN.x + fromN.w;
                       const startY = fromN.y + fromN.h / 2;
@@ -322,27 +307,26 @@ export default function Home() {
                             width: `${node.w}px`,
                             height: `${node.h}px`
                           }}
-                          className={`cursor-pointer rounded border p-2.5 transition-all flex flex-col justify-between ${
-                            isSelected
+                          className={`cursor-pointer rounded border p-2.5 transition-all flex flex-col justify-between ${isSelected
                               ? "border-amber-500 bg-zinc-900 shadow-[0_0_15px_rgba(245,158,11,0.25)] scale-[1.02]"
                               : "border-zinc-700 bg-zinc-900/90 hover:border-zinc-500"
-                          }`}
+                            }`}
                         >
                           {/* Port handles */}
                           <div className={
-                            isSelected 
-                              ? "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono" 
+                            isSelected
+                              ? "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono"
                               : "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-zinc-600 bg-zinc-800 text-amber-300 text-xs flex items-center justify-center font-mono"
                           }>
                             +
                           </div>
-                          
+
                           <div className="text-xs font-semibold text-zinc-100 truncate">{node.title}</div>
                           <div className="text-xs text-amber-500">{node.chapter}</div>
-                          
+
                           <div className={
-                            isSelected 
-                              ? "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono" 
+                            isSelected
+                              ? "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono"
                               : "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-zinc-600 bg-zinc-800 text-amber-300 text-xs flex items-center justify-center font-mono"
                           }>
                             +
@@ -396,7 +380,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 2 Core Features */}
+        {/* Core Features */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
           <div className="rounded border border-zinc-800 bg-zinc-950 p-4">
             <div className="text-amber-500 font-bold mb-1">/timeline</div>
@@ -417,19 +401,9 @@ export default function Home() {
 
       </main>
 
-      {/* Footer */}
-      <footer className="w-full border-t border-zinc-800 bg-zinc-950 px-6 py-4 text-xs text-zinc-500">
-        <div className="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-3">
-          <span>WriteBuilder · Open Source Creative Suite</span>
-          <div className="flex flex-wrap items-center gap-4 text-zinc-400">
-            <Link href="/docs" className="hover:text-zinc-100">Docs</Link>
-            <Link href="/user-guide" className="hover:text-zinc-100">User Guide</Link>
-            <Link href="/faq" className="hover:text-zinc-100">FAQ</Link>
-            <a href="https://github.com/lm-vicente-j/WriteBuilder" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-100">GitHub</a>
-            <Link href="/app" className="hover:text-amber-400">Studio</Link>
-          </div>
-        </div>
-      </footer>
+      <Footer/>
+
+
 
     </div>
   );
