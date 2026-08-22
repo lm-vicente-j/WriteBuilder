@@ -5,6 +5,7 @@ import Link from "next/link"
 import {
   BookIcon,
   BookTypeIcon,
+  ClapperboardIcon,
   ClockFadingIcon,
   SettingsIcon,
   UsersRoundIcon,
@@ -32,6 +33,11 @@ const MODULES: NavModule[] = [
     name: "Timeline",
     href: "/app/timeline",
     icon: ClockFadingIcon,
+  },
+  {
+    name: "Storyboard",
+    href: "/app/storyboard",
+    icon: ClapperboardIcon,
   },
   {
     name: "Characters",
