@@ -61,7 +61,7 @@ Ensure you have the following installed on your machine:
 ### Available Scripts
 
 - `npm run dev` – Starts Next.js development server with hot reloading.
-- `npm run build` – Creates an optimized production build.
+- `npm run build` – Exports the static production build to `out/`.
 - `npm run start` – Starts the production server.
 - `npm run lint` – Runs ESLint across the codebase.
 

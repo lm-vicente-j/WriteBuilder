@@ -47,7 +47,7 @@
 ### Available Scripts
 
 - `npm run dev` – Launch local Next.js development server.
-- `npm run build` – Build optimized production application.
+- `npm run build` – Export static production build to `out/`.
 - `npm run start` – Run production build.
 - `npm run lint` – Run ESLint checks.
 
