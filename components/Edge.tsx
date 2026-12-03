@@ -1,8 +1,15 @@
-export default function Edge({ 
-  startX, startY, endX, endY , preview=false
-}: { 
-  startX: number; startY: number; endX: number; endY: number, preview?: boolean;
- 
+export default function Edge({
+  startX,
+  startY,
+  endX,
+  endY,
+  preview = false,
+}: {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  preview?: boolean;
 }) {
   // Control points pull the line horizontally to create an 'S' curve
   const controlPointX = (startX + endX) / 2;
@@ -14,10 +21,10 @@ export default function Edge({
     <path
       d={pathData}
       fill="none"
-      stroke="#94a3b8"
-      strokeWidth="3"
-      strokeDasharray={preview ? '6 4' : undefined}
-      opacity={preview ? 0.5 : 1}
+      stroke={preview ? "#ff5938" : "#00a8a0"}
+      strokeWidth={preview ? "2.5" : "2.5"}
+      strokeDasharray={preview ? "6 4" : undefined}
+      opacity={preview ? 0.8 : 1}
       className="transition-all duration-75"
     />
   );

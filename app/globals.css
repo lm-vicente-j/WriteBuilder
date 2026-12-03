@@ -1,27 +1,81 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eee;
-  --foreground: #171717;
+  color-scheme: dark;
+  --kilyxe-void: #0b1420;
+  --kilyxe-ink: #101c2d;
+  --kilyxe-surface: #162438;
+  --kilyxe-surface-hover: #26364c;
+  --kilyxe-line-subtle: #243347;
+  --kilyxe-line: #344052;
+  --kilyxe-line-strong: #526075;
+  --kilyxe-border-action: #7c899c;
+  --kilyxe-text: #f5f7fa;
+  --kilyxe-text-secondary: #c5d0df;
+  --kilyxe-eyebrow: #b9c7da;
+  --kilyxe-muted: #7c899c;
+  --kilyxe-blue: #0753f5;
+  --kilyxe-blue-hover: #0643c7;
+  --kilyxe-sky: #78c5ff;
+  --kilyxe-teal: #00a8a0;
+  --kilyxe-mint: #7cdbd2;
+  --kilyxe-red: #e00442;
+  --kilyxe-orange: #ff5938;
+  --focus: #78c5ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), Inter, "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-kilyxe-void: var(--kilyxe-void);
+  --color-kilyxe-ink: var(--kilyxe-ink);
+  --color-kilyxe-surface: var(--kilyxe-surface);
+  --color-kilyxe-surface-hover: var(--kilyxe-surface-hover);
+  --color-kilyxe-line: var(--kilyxe-line);
+  --color-kilyxe-blue: var(--kilyxe-blue);
+  --color-kilyxe-sky: var(--kilyxe-sky);
+  --color-kilyxe-teal: var(--kilyxe-teal);
+  --color-kilyxe-mint: var(--kilyxe-mint);
+  --color-kilyxe-red: var(--kilyxe-red);
+  --color-kilyxe-orange: var(--kilyxe-orange);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--kilyxe-void);
+    color: var(--kilyxe-text);
+  }
+
+  body {
+    background: var(--kilyxe-void);
+    color: var(--kilyxe-text);
+    font-family: var(--font-sans);
+  }
+
+  :focus {
+    outline: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    box-shadow: inset 0 -3px 0 var(--focus);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    border-color: var(--focus);
+    box-shadow: inset 3px 0 0 var(--focus);
   }
 }
-*{
-  /* overflow: hidden; */
+
+.kilyxe-bevel {
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 82% 100%, 0 100%);
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

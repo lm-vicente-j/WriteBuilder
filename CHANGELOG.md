@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
+### Added
+
+- Kilyxe open-source attribution and links (`https://kilyxe.com`) across the landing page header, hero eyebrow, open-source banner, and footer.
+
+### Changed
+
+- Applied the Kilyxe dark color palette (`#0b1420`, `#101c2d`, `#162438`, `#344052`, `#0753f5`, `#00a8a0`, `#7cdbd2`, `#78c5ff`, `#ff5938`, `#e00442`), `Inter` typography, and high-contrast `#78c5ff` focus indicators across the landing page, user guide, and `/app/*` studio modules.
+- Styled `MenuBar` with a sharp square container, architectural offset shadow, and rounded module buttons.
+- Set default Timeline canvas (`#0b1420`), grid (`#1b2b42`), `EventNode`, and `Edge` styling for dark mode.
+
+### Fixed
+
+- Corrected the Characters navigation route in `MenuBar` (`/app/characters`) and FAQ anchor link in User Guide (`#faq`).
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
@@ -43,4 +59,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
 
 [Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
+[0.2.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main

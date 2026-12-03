@@ -17,12 +17,12 @@ export default function TopToolbar() {
   if (pathname === "/" || pathname === "/app/settings") return null;
 
   return (
-    <div className="relative z-30 isolate flex h-11 w-full shrink-0 items-center justify-between border-b border-zinc-800/80 bg-zinc-950 px-5 pointer-events-auto">
+    <div className="relative z-30 isolate flex h-11 w-full shrink-0 items-center justify-between border-b border-[#344052] bg-[#101c2d] px-5 pointer-events-auto">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="truncate text-[12px] font-medium text-zinc-400">
+        <span className="truncate text-[12px] font-medium text-[#f5f7fa]">
           untitled
         </span>
-        <span className="text-[10px] tracking-wider text-zinc-600 uppercase">
+        <span className="text-[10px] tracking-wider text-[#7cdbd2] uppercase">
           Draft
         </span>
       </div>

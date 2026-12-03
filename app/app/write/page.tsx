@@ -27,14 +27,14 @@ export default function Editor() {
   const charCount = content.length;
 
   return (
-    <div className="flex h-full flex-col bg-zinc-950 text-zinc-100">
+    <div className="flex h-full flex-col bg-[#0b1420] text-[#f5f7fa]">
       <main className="relative flex min-h-0 flex-1 overflow-hidden pl-28 pr-6">
         <div className="flex h-full min-h-0 min-w-0 w-full">
           {showNumbering && (
             <div
               ref={numbersRef}
               aria-hidden="true"
-              className="w-10 shrink-0 select-none overflow-hidden border-r border-zinc-800/60 bg-zinc-900/30 pr-2.5 text-right text-[11px] font-medium text-zinc-500 tabular-nums"
+              className="w-10 shrink-0 select-none overflow-hidden border-r border-[#243347] bg-[#101c2d]/70 pr-2.5 text-right text-[11px] font-medium text-[#7c899c] tabular-nums"
               style={{ paddingTop: PAD_Y, paddingBottom: PAD_BOTTOM }}
             >
               {Array.from({ length: lineCount }, (_, i) => (
@@ -59,7 +59,7 @@ export default function Editor() {
             autoCorrect="off"
             autoCapitalize="off"
             placeholder="Empieza a escribir…"
-            className="h-full min-w-0 flex-1 resize-none bg-transparent text-zinc-100 caret-amber-600/90 outline-none placeholder:text-zinc-600 selection:bg-amber-900/40 selection:text-zinc-50"
+            className="h-full min-w-0 flex-1 resize-none bg-transparent text-[#f5f7fa] caret-[#ff5938] outline-none placeholder:text-[#526075] selection:bg-[#0753f5]/35 selection:text-white"
             style={{
               fontFamily:
                 "var(--font-serif, ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif)",
@@ -74,19 +74,19 @@ export default function Editor() {
         </div>
       </main>
 
-      <footer className="flex h-8 shrink-0 items-center justify-between border-t border-zinc-800/80 bg-zinc-950 px-6 text-[11px] tracking-wide text-zinc-500">
+      <footer className="flex h-8 shrink-0 items-center justify-between border-t border-[#344052] bg-[#101c2d] px-6 text-[11px] tracking-wide text-[#7c899c]">
         <div className="flex items-center gap-5">
           <span>
-            Ln <span className="text-zinc-300 tabular-nums">{lineCount}</span>
+            Ln <span className="text-[#f5f7fa] tabular-nums">{lineCount}</span>
           </span>
           <span>
-            Words <span className="text-zinc-300 tabular-nums">{wordCount}</span>
+            Words <span className="text-[#f5f7fa] tabular-nums">{wordCount}</span>
           </span>
           <span>
-            Chars <span className="text-zinc-300 tabular-nums">{charCount}</span>
+            Chars <span className="text-[#f5f7fa] tabular-nums">{charCount}</span>
           </span>
         </div>
-        <div className="text-zinc-600">
+        <div className="text-[#7c899c]">
           {content.length === 0 ? "Listo para escribir" : "Escribiendo…"}
         </div>
       </footer>

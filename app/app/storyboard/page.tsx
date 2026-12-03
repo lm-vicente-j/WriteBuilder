@@ -1,6 +1,6 @@
 export default function StoryboardPage() {
     return (
-        <div className="flex flex-col h-screen bg-neutral-950 font-mono text-sm text-neutral-100">
+        <div className="flex flex-col h-screen bg-[#0b1420] font-mono text-sm text-[#f5f7fa]">
             Storyboard
         </div>
     );

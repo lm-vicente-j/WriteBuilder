@@ -1,7 +1,6 @@
 import { create } from "zustand";
 
 interface UIStore {
-
   // Node editor
   gridColor: string;
   canvasColor: string;
@@ -10,19 +9,18 @@ interface UIStore {
   setGridColor: (val: string) => void;
   setSnapToGrid: (val: boolean) => void;
 
-
-  // Writting editor
+  // Writing editor
   showNumbering: boolean;
   setShowNumbering: (val: boolean) => void;
 }
 
 export const useUIStore = create<UIStore>((set) => ({
-  canvasColor: "#050505",
-  gridColor: "#262626",
+  canvasColor: "#0b1420",
+  gridColor: "#1b2b42",
   showNumbering: false,
   snapToGrid: true,
-  setCanvasColor: (val) => set({canvasColor: val}),
-  setGridColor: (val) => set({gridColor: val}),
-  setSnapToGrid: (val) => set({snapToGrid: val}),
+  setCanvasColor: (val) => set({ canvasColor: val }),
+  setGridColor: (val) => set({ gridColor: val }),
+  setSnapToGrid: (val) => set({ snapToGrid: val }),
   setShowNumbering: (val) => set({ showNumbering: val }),
 }));

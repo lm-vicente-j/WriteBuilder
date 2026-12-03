@@ -11,6 +11,15 @@ import {
 import { useState, useEffect } from "react";
 import Footer from "@/components/Footer";
 
+const ROLES = [
+  "Novelists",
+  "Mangakas",
+  "Screenwriters",
+  "Storytellers",
+  "Worldbuilders",
+  "Game Writers"
+];
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState<"timeline" | "write">("timeline");
   const [selectedNode, setSelectedNode] = useState<string>("node-1");
@@ -18,24 +27,16 @@ export default function Home() {
     "The rain broke against the arched glass of the observatory, drumming a rhythm that drowned out the hum of the city below. Kael pressed his palm against the copper console.\n\nThe timeline sequence was already unspooling: twelve minutes before the archives ignited, seven before the signal reached the outer rim."
   );
 
-  const roles = [
-    "Novelists",
-    "Mangakas",
-    "Screenwriters",
-    "Storytellers",
-    "Worldbuilders",
-    "Game Writers"
-  ];
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const currentRole = roles[roleIndex];
+    const currentRole = ROLES[roleIndex];
     const typingSpeed = isDeleting ? 40 : 80;
     const pauseDelay = 1800;
 
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
 
     if (!isDeleting) {
       if (displayText.length < currentRole.length) {
@@ -55,7 +56,7 @@ export default function Home() {
       } else {
         timeout = setTimeout(() => {
           setIsDeleting(false);
-          setRoleIndex((prev) => (prev + 1) % roles.length);
+          setRoleIndex((prev) => (prev + 1) % ROLES.length);
         }, 300);
       }
     }
@@ -126,40 +127,49 @@ export default function Home() {
   const lineCount = Math.max(prose.split("\n").length, 1);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-800 selection:text-zinc-100 font-mono text-sm antialiased flex flex-col justify-between">
-
+    <div className="min-h-screen bg-[#0b1420] text-[#f5f7fa] selection:bg-[#0753f5]/35 selection:text-white font-mono text-sm antialiased flex flex-col justify-between">
 
       {/* Header */}
-      <header className="w-full border-b border-zinc-800/80 bg-zinc-950 px-6 py-3.5">
+      <header className="w-full border-b border-[#344052] bg-[#101c2d] px-6 py-3.5">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link href="/" className="font-mono text-sm font-semibold tracking-tight text-zinc-100 hover:text-amber-400 transition-colors">
-            WriteBuilder
-          </Link>
+          <div className="flex items-baseline gap-2">
+            <Link href="/" className="font-sans text-sm font-bold tracking-[-0.03em] text-white hover:text-[#7cdbd2] hover:no-underline transition-colors">
+              WriteBuilder
+            </Link>
+            <a
+              href="https://kilyxe.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[11px] text-[#7c899c] hover:text-[#78c5ff] transition-colors"
+            >
+              by Kilyxe
+            </a>
+          </div>
 
           <nav className="flex items-center gap-1.5 sm:gap-2.5 text-xs font-mono">
 
             <Link
               href="/user-guide"
-              className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-[#c5d0df] hover:text-white hover:bg-[#162438] rounded-[2px] transition-colors"
             >
-              <BookMarked size={13} className="text-zinc-400" />
+              <BookMarked size={13} className="text-[#78c5ff]" />
               <span>User Guide</span>
             </Link>
             <Link
               href="/user-guide#faq"
-              className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-[#c5d0df] hover:text-white hover:bg-[#162438] rounded-[2px] transition-colors"
             >
-              <CircleHelp size={13} className="text-zinc-400" />
+              <CircleHelp size={13} className="text-[#7cdbd2]" />
               <span>FAQ</span>
             </Link>
             <a
               href="https://github.com/lm-vicente-j/WriteBuilder"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-2.5 py-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 rounded transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-[#c5d0df] hover:text-white hover:bg-[#162438] rounded-[2px] transition-colors"
             >
               <svg
-                className="h-3.5 w-3.5 fill-current text-zinc-400"
+                className="h-3.5 w-3.5 fill-current"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
               >
@@ -173,7 +183,7 @@ export default function Home() {
             </a>
             <Link
               href="/app"
-              className="ml-2 flex items-center gap-1.5 rounded border border-amber-600/40 bg-amber-500/10 px-3 py-1.5 text-xs font-mono text-amber-300 transition-all hover:bg-amber-500 hover:text-amber-950"
+              className="ml-2 flex items-center gap-1.5 rounded-none border border-[#7c899c] bg-transparent px-3 py-1.5 text-xs font-sans font-semibold text-white transition-colors hover:bg-[#26364c] hover:no-underline"
             >
               <span>Open App</span>
               <ArrowRight size={13} />
@@ -187,25 +197,36 @@ export default function Home() {
 
         {/* Title & Tagline */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 rounded border border-zinc-800 bg-zinc-900/90 px-3 py-1 text-xs font-mono text-zinc-400 mb-5">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.11em] text-[#b9c7da]">
+            Open Source · MIT License ·{" "}
+            <a
+              href="https://kilyxe.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#78c5ff] hover:underline underline-offset-4"
+            >
+              Kilyxe
+            </a>
+          </p>
+          <div className="inline-flex items-center gap-2 rounded-[2px] border border-[#344052] bg-[#101c2d] px-3 py-1 text-xs font-mono text-[#b9c7da] mb-5">
+            <span className="h-1.5 w-1.5 bg-[#ff5938]" />
             <span>Built for</span>
-            <span className="font-semibold text-amber-400 min-w-25 text-left inline-block">
+            <span className="font-semibold text-[#7cdbd2] min-w-25 text-left inline-block">
               {displayText}
-              <span className="inline-block w-1.5 h-3 bg-amber-400 ml-0.5 animate-pulse align-middle" />
+              <span className="inline-block w-1.5 h-3 bg-[#ff5938] ml-0.5 animate-pulse align-middle" />
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-100 font-sans">
-            Visual plot timeline. <span className="text-amber-400">Pure prose.</span>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.045em] text-white font-sans">
+            Visual plot timeline. <span className="text-[#7cdbd2]">Pure prose.</span>
           </h1>
-          <p className="mt-3 text-xs sm:text-sm text-zinc-400 font-sans leading-relaxed">
+          <p className="mt-3 text-xs sm:text-sm text-[#c5d0df] font-sans leading-relaxed">
             Organize chronological story beats with an interactive node graph, then draft your manuscript in a distraction-free writing environment.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/app"
-              className="flex items-center gap-2 rounded bg-amber-500 px-5 py-2 text-xs font-mono font-bold text-amber-950 transition-all hover:bg-amber-400 hover:scale-105"
+              className="flex items-center gap-2 rounded-none bg-[#0753f5] px-5 py-2.5 text-xs font-sans font-semibold text-white transition-colors hover:bg-[#0643c7] hover:no-underline"
             >
               <span>Launch Studio</span>
               <ArrowRight size={14} />
@@ -214,22 +235,22 @@ export default function Home() {
         </div>
 
         {/* Live Studio Interactive Preview */}
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 shadow-2xl overflow-hidden">
+        <div className="rounded-[4px] border border-[#344052] border-t-[3px] border-t-[#0753f5] bg-[#101c2d] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] overflow-hidden">
 
           {/* Top Bar (matching TopToolbar) */}
-          <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-2.5 text-xs">
-            <div className="flex items-center gap-2 text-zinc-400">
-              <span className="text-zinc-200">untitled</span>
-              <span className="text-zinc-600 uppercase text-xs">Draft</span>
+          <div className="flex items-center justify-between border-b border-[#344052] bg-[#101c2d] px-4 py-2.5 text-xs">
+            <div className="flex items-center gap-2 text-[#c5d0df]">
+              <span className="text-[#f5f7fa]">untitled</span>
+              <span className="text-[#7cdbd2] uppercase text-xs">Draft</span>
             </div>
 
             {/* Tab switch */}
-            <div className="flex items-center rounded border border-zinc-800 bg-zinc-900 p-0.5">
+            <div className="flex items-center rounded-[2px] border border-[#344052] bg-[#0b1420] p-0.5">
               <button
                 onClick={() => setActiveTab("timeline")}
-                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${activeTab === "timeline"
-                    ? "bg-zinc-800 text-amber-400 font-semibold"
-                    : "text-zinc-400 hover:text-zinc-200"
+                className={`flex items-center gap-1 px-3 py-1 rounded-[2px] text-xs transition-colors cursor-pointer ${activeTab === "timeline"
+                    ? "bg-[#0753f5] text-white font-semibold"
+                    : "text-[#c5d0df] hover:text-white hover:bg-[#162438]"
                   }`}
               >
                 <GitFork size={12} />
@@ -237,9 +258,9 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setActiveTab("write")}
-                className={`flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors ${activeTab === "write"
-                    ? "bg-zinc-800 text-amber-400 font-semibold"
-                    : "text-zinc-400 hover:text-zinc-200"
+                className={`flex items-center gap-1 px-3 py-1 rounded-[2px] text-xs transition-colors cursor-pointer ${activeTab === "write"
+                    ? "bg-[#0753f5] text-white font-semibold"
+                    : "text-[#c5d0df] hover:text-white hover:bg-[#162438]"
                   }`}
               >
                 <FileText size={12} />
@@ -249,13 +270,20 @@ export default function Home() {
           </div>
 
           {/* Canvas or Editor Area */}
-          <div className="min-h-[300px] sm:min-h-[340px] bg-zinc-950 relative flex flex-col justify-between">
+          <div className="min-h-[300px] sm:min-h-[340px] bg-[#0b1420] relative flex flex-col justify-between">
 
             {/* View 1: Connected 2D Node Canvas */}
             {activeTab === "timeline" && (
               <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between relative overflow-hidden select-none">
-                {/* Dot grid */}
-                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#71717a_1px,transparent_1px)] [background-size:16px_16px]" />
+                {/* Grid */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(to right, #1b2b42 1px, transparent 1px), linear-gradient(to bottom, #1b2b42 1px, transparent 1px)",
+                    backgroundSize: "24px 24px"
+                  }}
+                />
 
                 {/* 2D Canvas Container with perfectly aligned SVG & Nodes */}
                 <div className="relative w-full h-[240px] overflow-hidden my-auto">
@@ -279,14 +307,14 @@ export default function Home() {
                           <path
                             d={`M ${startX} ${startY} C ${cpX} ${startY}, ${cpX} ${endY}, ${endX} ${endY}`}
                             fill="none"
-                            stroke={isSelected ? "#f59e0b" : "#52525b"}
+                            stroke={isSelected ? "#00a8a0" : "#344052"}
                             strokeWidth={isSelected ? "2.5" : "1.75"}
                             strokeDasharray={isSelected ? undefined : "4 3"}
                             className="transition-all duration-200"
                           />
                           {/* Visible Port Junction Dots */}
-                          <circle cx={startX} cy={startY} r="3" fill={isSelected ? "#f59e0b" : "#71717a"} />
-                          <circle cx={endX} cy={endY} r="3" fill={isSelected ? "#f59e0b" : "#71717a"} />
+                          <circle cx={startX} cy={startY} r="3" fill={isSelected ? "#ff5938" : "#526075"} />
+                          <circle cx={endX} cy={endY} r="3" fill={isSelected ? "#ff5938" : "#526075"} />
                         </g>
                       );
                     })}
@@ -307,27 +335,27 @@ export default function Home() {
                             width: `${node.w}px`,
                             height: `${node.h}px`
                           }}
-                          className={`cursor-pointer rounded border p-2.5 transition-all flex flex-col justify-between ${isSelected
-                              ? "border-amber-500 bg-zinc-900 shadow-[0_0_15px_rgba(245,158,11,0.25)] scale-[1.02]"
-                              : "border-zinc-700 bg-zinc-900/90 hover:border-zinc-500"
+                          className={`cursor-pointer rounded-[3px] border p-2.5 transition-all flex flex-col justify-between bg-[#101c2d] ${isSelected
+                              ? "border-[#0753f5] border-t-[3px] border-t-[#00a8a0] shadow-[0_0_20px_rgba(7,83,245,0.28)] scale-[1.02]"
+                              : "border-[#344052] hover:border-[#526075]"
                             }`}
                         >
                           {/* Port handles */}
                           <div className={
                             isSelected
-                              ? "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono"
-                              : "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-zinc-600 bg-zinc-800 text-amber-300 text-xs flex items-center justify-center font-mono"
+                              ? "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-[#78c5ff] bg-[#0753f5] text-white font-bold text-xs flex items-center justify-center font-mono"
+                              : "absolute -left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-[#526075] bg-[#162438] text-[#78c5ff] text-xs flex items-center justify-center font-mono"
                           }>
                             +
                           </div>
 
-                          <div className="text-xs font-semibold text-zinc-100 truncate">{node.title}</div>
-                          <div className="text-xs text-amber-500">{node.chapter}</div>
+                          <div className="text-xs font-semibold text-[#f5f7fa] truncate">{node.title}</div>
+                          <div className="text-xs text-[#7cdbd2]">{node.chapter}</div>
 
                           <div className={
                             isSelected
-                              ? "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-amber-500 bg-amber-500 text-amber-950 font-bold text-xs flex items-center justify-center font-mono"
-                              : "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-zinc-600 bg-zinc-800 text-amber-300 text-xs flex items-center justify-center font-mono"
+                              ? "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-[#78c5ff] bg-[#0753f5] text-white font-bold text-xs flex items-center justify-center font-mono"
+                              : "absolute -right-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full border border-[#526075] bg-[#162438] text-[#78c5ff] text-xs flex items-center justify-center font-mono"
                           }>
                             +
                           </div>
@@ -337,9 +365,9 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="relative z-10 pt-2 border-t border-zinc-800 text-xs text-zinc-500 flex justify-between items-center">
-                  <span>Selected Node: <strong className="text-amber-400">{activeNodeData.title}</strong></span>
-                  <Link href="/app/timeline" className="text-amber-400 hover:underline">
+                <div className="relative z-10 pt-2 border-t border-[#344052] text-xs text-[#c5d0df] flex justify-between items-center">
+                  <span>Selected Node: <strong className="text-[#7cdbd2]">{activeNodeData.title}</strong></span>
+                  <Link href="/app/timeline" className="text-[#78c5ff] hover:underline">
                     Open Timeline Canvas →
                   </Link>
                 </div>
@@ -350,7 +378,7 @@ export default function Home() {
             {activeTab === "write" && (
               <div className="p-6 flex-1 flex flex-col justify-between font-serif">
                 <div className="flex gap-4">
-                  <div className="flex flex-col text-right font-mono text-xs text-zinc-600 select-none pr-3 border-r border-zinc-800 leading-relaxed">
+                  <div className="flex flex-col text-right font-mono text-xs text-[#7c899c] select-none pr-3 border-r border-[#243347] leading-relaxed">
                     {Array.from({ length: lineCount }, (_, i) => (
                       <span key={i}>{i + 1}</span>
                     ))}
@@ -358,19 +386,19 @@ export default function Home() {
                   <textarea
                     value={prose}
                     onChange={(e) => setProse(e.target.value)}
-                    className="w-full flex-1 resize-none bg-transparent text-sm sm:text-base leading-relaxed text-zinc-200 outline-none selection:bg-zinc-800 selection:text-zinc-100 placeholder:text-zinc-600"
+                    className="w-full flex-1 resize-none bg-transparent text-sm sm:text-base leading-relaxed text-[#f5f7fa] caret-[#ff5938] outline-none selection:bg-[#0753f5]/35 selection:text-white placeholder:text-[#526075]"
                     rows={6}
                   />
                 </div>
 
                 {/* Bottom Bar (matching Editor footer) */}
-                <div className="mt-4 pt-2 border-t border-zinc-800 font-mono text-xs text-zinc-500 flex justify-between items-center">
+                <div className="mt-4 pt-2 border-t border-[#344052] font-mono text-xs text-[#7c899c] flex justify-between items-center">
                   <div className="flex gap-4">
-                    <span>Ln <span className="text-zinc-300">{lineCount}</span></span>
-                    <span>Words <span className="text-zinc-300">{wordCount}</span></span>
-                    <span>Chars <span className="text-zinc-300">{prose.length}</span></span>
+                    <span>Ln <span className="text-[#f5f7fa]">{lineCount}</span></span>
+                    <span>Words <span className="text-[#f5f7fa]">{wordCount}</span></span>
+                    <span>Chars <span className="text-[#f5f7fa]">{prose.length}</span></span>
                   </div>
-                  <div className="text-zinc-600">
+                  <div className="text-[#7c899c]">
                     {prose.length === 0 ? "Listo para escribir" : "Escribiendo…"}
                   </div>
                 </div>
@@ -382,28 +410,47 @@ export default function Home() {
 
         {/* Core Features */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-          <div className="rounded border border-zinc-800 bg-zinc-950 p-4">
-            <div className="text-amber-500 font-bold mb-1">/timeline</div>
-            <div className="text-zinc-200 font-semibold mb-1">2D Plot Node Canvas</div>
-            <p className="text-zinc-400 font-sans text-xs">
+          <div className="rounded-[4px] border border-[#344052] border-t-[3px] border-t-[#0753f5] bg-[#101c2d] p-5">
+            <div className="text-[#78c5ff] font-bold mb-1">/timeline</div>
+            <div className="text-[#f5f7fa] font-semibold mb-1">2D Plot Node Canvas</div>
+            <p className="text-[#c5d0df] font-sans text-xs">
               Connect story beats, chapters, and multi-thread arcs on an interactive grid.
             </p>
           </div>
 
-          <div className="rounded border border-zinc-800 bg-zinc-950 p-4">
-            <div className="text-amber-500 font-bold mb-1">/write</div>
-            <div className="text-zinc-200 font-semibold mb-1">Distraction-Free Editor</div>
-            <p className="text-zinc-400 font-sans text-xs">
+          <div className="rounded-[4px] border border-[#344052] border-t-[3px] border-t-[#00a8a0] bg-[#101c2d] p-5">
+            <div className="text-[#7cdbd2] font-bold mb-1">/write</div>
+            <div className="text-[#f5f7fa] font-semibold mb-1">Distraction-Free Editor</div>
+            <p className="text-[#c5d0df] font-sans text-xs">
               Focus on prose with calibrated serif typography, line numbers, and live telemetry.
             </p>
           </div>
         </div>
 
+        {/* Kilyxe Open Source Strip */}
+        <div className="mt-4 flex flex-col gap-3 rounded-[4px] border border-[#344052] border-l-[3px] border-l-[#e00442] bg-[#101c2d] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.11em] text-[#b9c7da]">
+              Kilyxe Open Source
+            </p>
+            <p className="mt-1 font-sans text-xs text-[#c5d0df]">
+              WriteBuilder is an open-source application by Kilyxe — software built for precision.
+            </p>
+          </div>
+          <a
+            href="https://kilyxe.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 font-sans text-xs font-semibold text-[#78c5ff] hover:underline underline-offset-4"
+          >
+            <span>Explore Kilyxe</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
       </main>
 
       <Footer/>
-
-
 
     </div>
   );

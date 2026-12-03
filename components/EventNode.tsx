@@ -13,7 +13,7 @@ interface EventNodeProps {
   nodeWidth: number;
   nodeHeight: number;
   snapToGrid: boolean;
-  addNodeHandler: (xDirection: number, originNode: any) => void;
+  addNodeHandler: (xDirection: number, originNode: Node) => void;
   onPortDragStart: (nodeId: string, port: 'left' | 'right', clientX: number, clientY: number) => void;
 }
 
@@ -102,8 +102,8 @@ export default function EventNode({
       }}
       className="cursor-grab active:cursor-grabbing select-none"
     >
-      <div className="w-full h-full bg-white border-2 border-slate-300 rounded-lg shadow-md p-4 flex items-center justify-center">
-        <span className="font-semibold text-slate-700">
+      <div className="w-full h-full bg-[#101c2d] border border-[#344052] border-t-[3px] border-t-[#0753f5] hover:border-[#78c5ff] rounded-[3px] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.65)] p-4 flex items-center justify-center transition-colors">
+        <span className="font-semibold text-sm tracking-[-0.02em] text-[#f5f7fa]">
           {node.data.text}
         </span>
       </div>
@@ -114,9 +114,9 @@ export default function EventNode({
         data-port="left"
         onPointerDown={(e) => handlePortPointerDown('left', e)}
         hidden={!showPorts}
-        className="cursor-crosshair z-10 flex justify-center items-center absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 bg-amber-50 rounded-full border border-slate-300 shadow-sm hover:bg-amber-200 hover:border-amber-400 transition-colors"
+        className="cursor-crosshair z-10 flex justify-center items-center absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 bg-[#162438] text-[#7cdbd2] rounded-full border border-[#78c5ff] shadow-sm hover:bg-[#0753f5] hover:text-white hover:border-[#78c5ff] transition-colors"
       >
-        <span className="text-gray-950 leading-none mb-0.5 pointer-events-none">+</span>
+        <span className="text-current leading-none mb-0.5 pointer-events-none">+</span>
       </div>
 
       {/* Right port */}
@@ -125,9 +125,9 @@ export default function EventNode({
         data-port="right"
         onPointerDown={(e) => handlePortPointerDown('right', e)}
         hidden={!showPorts}
-        className="cursor-crosshair z-10 flex justify-center items-center absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 bg-amber-50 rounded-full border border-slate-300 shadow-sm hover:bg-amber-200 hover:border-amber-400 transition-colors"
+        className="cursor-crosshair z-10 flex justify-center items-center absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 bg-[#162438] text-[#7cdbd2] rounded-full border border-[#78c5ff] shadow-sm hover:bg-[#0753f5] hover:text-white hover:border-[#78c5ff] transition-colors"
       >
-        <span className="text-gray-950 leading-none mb-0.5 pointer-events-none">+</span>
+        <span className="text-current leading-none mb-0.5 pointer-events-none">+</span>
       </div>
     </div>
   );

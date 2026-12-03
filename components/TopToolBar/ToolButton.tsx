@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-const BASE_BTN = "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-[11px] font-medium tracking-wide transition-all duration-150 border outline-none cursor-pointer pointer-events-auto focus-visible:ring-2 focus-visible:ring-amber-700/50";
+const BASE_BTN =
+  "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[2px] text-[11px] font-medium tracking-wide transition-all duration-150 border outline-none cursor-pointer pointer-events-auto focus-visible:ring-2 focus-visible:ring-[#78c5ff]";
 
-const INACTIVE_BTN = `${BASE_BTN} bg-transparent border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900/60`;
-const ACTIVE_BTN = `${BASE_BTN} bg-zinc-800/90 border-zinc-700 text-zinc-100 shadow-inner`;
+const INACTIVE_BTN = `${BASE_BTN} bg-transparent border-[#344052] text-[#c5d0df] hover:text-white hover:border-[#7c899c] hover:bg-[#26364c]`;
+const ACTIVE_BTN = `${BASE_BTN} bg-[#0753f5] border-[#0753f5] text-white`;
 
 export function ToolButton({
   title,
