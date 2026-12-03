@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Static site export configuration (`output: "export"` and `images: { unoptimized: true }`) in `next.config.ts`.
+- User Guide page (`/user-guide`) with dedicated section modules (Getting Started, Dashboard, Write, Timeline, Storyboard, Characters, Storage, Settings, Migrate, and FAQ) and site footer.
+- Storyboard route (`/app/storyboard`) and corresponding navigation entry in `MenuBar`.
+- Redesigned landing page (`/`) with interactive node canvas preview, prose editor demo, and open-source navigation.
+- Characters module route (`/app/characters`) and initial studio shell (`MenuBar` and `TopToolbar` with module-specific `WriteTools` and `TimelineTools`).
+- Custom spatial Timeline node editor (`EditorCanvas`, `EventNode`, and `Edge`) with pan/zoom, centered canvas origin, configurable grid and canvas colors via `uiStore`, snap-to-grid toggle, click-to-add nodes from ports, and drag-to-connect directional edges.
+- Write module (`/app/write`) with line numbering toggle and full-viewport editor layout.
+- Project documentation and licensing: `README.md`, `docs/TECHNICAL.md`, `docs/CONTRIBUTING.md`, and MIT `LICENSE`.
+
+### Changed
+
+- Upgraded `next` and `eslint-config-next` from `16.2.9` to `16.5.0`.
+- Restructured studio application routes under `/app/*` with a dedicated layout (`app/app/layout.tsx`) and modularized `TopToolbar` components.
+- Moved the Next.js application from the nested `app/` directory to the repository root.
+- Updated `MenuBar` to dark styling and node visual ports to plus-icon controls.
+
+### Removed
+
+- Removed the `reactflow` dependency in favor of a custom lightweight node canvas implementation.
+
+### Fixed
+
+- Fixed `TopToolbar` pointer/mouse events not responding over the canvas.
+- Fixed directional edge connections depending on left or right port drag orientation.
+- Fixed Write page viewport sizing and root layout scrolling behavior.
+- Fixed pixel-perfect positioning in the node editor, `MenuBar` placement in layout, and missing React `key` props on toolbar buttons.
+
+### Security
+
+- Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
+
+[Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
