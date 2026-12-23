@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- An interactive landing page with four scenes and an editable draft for each scene.
+- A dashboard, session preferences and a guide to the available studio tools.
+- Timeline controls to add events and fit the graph to the viewport.
+
+### Changed
+
+- Applied Kilyxe control sizes, spacing, color tokens and focus states across the site.
+- Moved studio navigation to the bottom on small screens.
+- Kept drafts and timeline events in memory when switching sections. Reloading the page clears the session.
+
+### Fixed
+
+- Aligned line numbers with paragraphs that wrap in the manuscript editor.
+- Kept timeline connections aligned when zooming around the pointer.
+
 ## [0.2.1] - 2026-12-02
 
 ### Added
@@ -59,5 +78,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
 
 [Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
+[0.3.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main

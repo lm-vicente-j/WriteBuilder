@@ -1,22 +1,22 @@
 # WriteBuilder
 
-> Organize chronological story beats with an interactive node graph, then draft your manuscript and wire together.
+> Map the events of your story and draft your manuscript in the browser.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
----
-
 ## Overview
 
-**WriteBuilder** is a local first manuscript and timeline editor crafted for storytellers, screenwriters, and novel writers. It bridges the gap between spatial plotting and distraction-free writing:
+The landing page pairs an interactive timeline with an editable sample. Choose **Open app** to enter the studio.
 
-- **Write Module**: Minimalist writing surface with live word/character counters and `@` structured character mentions.
-- **Timeline Module**: Spatial, interactive node graph with pan/zoom to organize chronological plot beats and character arcs.
-- **Characters Module**: Dual-mode spatial relation graph and structured character source documents with evolution tracking.
-- **Storyboard Module**: Unified visual script & pacing surface for screenwriters, animators, and visual storytellers (manga / comics / storyboarding).
-- **Local-First & Snapshot History**: Full control over your manuscripts and projects with local persistence and version snapshots.
+- **Write** supports line numbering and live counts for lines, words and characters.
+- **Timeline** lets you add events, connect them, pan, zoom and fit the graph to the viewport.
+- **Settings** controls line numbering and grid snapping.
 
----
+The studio keeps your work in memory while you switch sections. Copy your draft to a file before you close or reload the tab. Storyboard and Characters are in development.
+
+## Interface
+
+WriteBuilder follows the [Kilyxe control specifications](https://github.com/kilyxe/DesignSys/blob/main/components/controls.md). The local [token sheet](app/kilyxe.css) defines control sizes, spacing, corner radii and colors. [Global styles](app/globals.css) apply them to the dark theme. Keyboard focus changes the fill or text color while preserving layout and border geometry.
 
 ## Getting Started
 

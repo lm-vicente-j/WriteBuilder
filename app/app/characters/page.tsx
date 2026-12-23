@@ -1,8 +1,10 @@
-export default function Characters(){
+import ModulePreview from "@/components/ModulePreview";
 
-    return (
-        <div className="flex flex-col h-screen bg-[#0b1420] font-mono text-sm text-[#f5f7fa]">
-            
-        </div>
-    );
+export default function Characters() {
+  return (
+    <ModulePreview
+      name="Characters"
+      description="Character profiles and relationship maps are in development."
+    />
+  );
 }

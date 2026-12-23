@@ -1,0 +1,98 @@
+.guide {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 700px);
+  gap: clamp(32px, 7vw, 88px);
+  justify-content: center;
+  padding-block: 48px;
+}
+.guide nav {
+  align-self: start;
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+}
+.guide nav p {
+  margin: 8px 12px 16px;
+}
+.guide nav a,
+.guide summary,
+.guide h2 a {
+  border-radius: var(--kilyxe-radius-control);
+  font-weight: 500;
+}
+.guide nav a {
+  display: block;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--kilyxe-text-secondary);
+}
+.guide nav a:hover,
+.guide summary:hover {
+  background: var(--kilyxe-surface);
+}
+.guide h1 {
+  font-size: clamp(38px, 5vw, 54px);
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.guide section {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--kilyxe-line);
+  scroll-margin-top: 12px;
+}
+.guide h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  margin-bottom: 12px;
+}
+.guide article p {
+  color: var(--kilyxe-text-secondary);
+  line-height: 1.8;
+  margin-top: 8px;
+}
+.guide article p a,
+.guide section:target h2 {
+  color: var(--kilyxe-mint);
+}
+.guide article p a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide summary {
+  cursor: pointer;
+  padding: 8px;
+}
+.guide details {
+  padding: 8px;
+  margin-top: 8px;
+  background: var(--kilyxe-ink);
+  border-radius: var(--kilyxe-radius-card);
+}
+.guide details p {
+  padding: 0 8px 8px;
+}
+@media (max-width: 720px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 24px;
+  }
+  .guide nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    max-height: none;
+    gap: 4px;
+  }
+  .guide nav p {
+    display: none;
+  }
+  .guide nav a {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .guide nav a:not(:focus-visible):not(:hover) {
+    background: var(--kilyxe-ink);
+  }
+}

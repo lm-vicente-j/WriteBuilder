@@ -1,12 +1,23 @@
 export default function Faq() {
   return (
-    <section id="faq" className="space-y-3 scroll-mt-20 pb-12">
-      <h2 className="text-xl font-bold text-[#f5f7fa] tracking-[-0.03em] flex items-center gap-2">
-        <span className="font-mono text-[#7cdbd2]">#</span> Frequently Asked Questions (FAQ)
-      </h2>
-      <p className="text-[#7c899c] text-xs italic">
-        This section is under construction and will be drafted soon.
-      </p>
-    </section>
+    <>
+      <details>
+        <summary>Can I edit the landing page example?</summary>
+        <p>
+          Yes. Select a scene and edit its text. The example is separate from
+          your studio draft.
+        </p>
+      </details>
+      <details>
+        <summary>Does the studio save automatically?</summary>
+        <p>
+          No. Copy your text to a file before reloading or closing this tab.
+        </p>
+      </details>
+      <details>
+        <summary>Why are some tools disabled?</summary>
+        <p>Tags, filters and automatic layout are still in development.</p>
+      </details>
+    </>
   );
 }
