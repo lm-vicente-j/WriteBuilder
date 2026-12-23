@@ -1,10 +1,7 @@
-import ModulePreview from "@/components/ModulePreview";
-
-export default function Storyboard() {
-  return (
-    <ModulePreview
-      name="Storyboard"
-      description="The visual scene board is in development."
-    />
-  );
+export default function StoryboardPage() {
+    return (
+        <div className="flex flex-col h-full bg-[#0b1420] pl-32 pr-6 py-4 font-mono text-sm text-[#f5f7fa]">
+            Storyboard
+        </div>
+    );
 }
