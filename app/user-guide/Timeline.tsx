@@ -1,19 +1,15 @@
-import Link from "next/link";
-
 export default function Timeline() {
   return (
-    <>
-      <p>
-        In <Link href="/app/timeline">Timeline</Link>, drag the background to
-        pan and use the wheel to zoom. Choose <strong>Fit</strong> to bring
-        every event into view. Turn on <strong>Snap</strong> to align events to
-        the grid.
+    <section
+      id="timeline"
+      className="space-y-3 scroll-mt-20 border-b border-[#344052] pb-10"
+    >
+      <h2 className="text-xl font-bold text-[#f5f7fa] tracking-[-0.03em] flex items-center gap-2">
+        <span className="font-mono text-[#7cdbd2]">#</span> Timeline
+      </h2>
+      <p className="text-[#7c899c] text-xs italic">
+        This section is under construction and will be drafted soon.
       </p>
-      <p>
-        Click the plus on either side of an event to add a connected event. Drag
-        a plus onto another event’s port to connect the two.{" "}
-        <strong>Add event</strong> extends the last event in the sequence.
-      </p>
-    </>
+    </section>
   );
 }

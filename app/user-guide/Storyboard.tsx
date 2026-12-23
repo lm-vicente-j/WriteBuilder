@@ -1,11 +1,15 @@
-import Link from "next/link";
-
 export default function Storyboard() {
   return (
-    <p>
-      The storyboard is in development. Use{" "}
-      <Link href="/app/timeline">Timeline</Link> to arrange the order of your
-      scenes.
-    </p>
+    <section
+      id="storyboard"
+      className="space-y-3 scroll-mt-20 border-b border-[#344052] pb-10"
+    >
+      <h2 className="text-xl font-bold text-[#f5f7fa] tracking-[-0.03em] flex items-center gap-2">
+        <span className="font-mono text-[#7cdbd2]">#</span> Storyboard
+      </h2>
+      <p className="text-[#7c899c] text-xs italic">
+        This section is under construction and will be drafted soon.
+      </p>
+    </section>
   );
 }

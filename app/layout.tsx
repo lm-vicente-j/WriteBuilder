@@ -28,7 +28,9 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-dvh flex flex-col">{children}</body>
+      <body className="min-h-screen bg-[#0b1420] text-[#f5f7fa] flex flex-col antialiased selection:bg-[#0753f5]/35 selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }
