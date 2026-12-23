@@ -101,12 +101,13 @@
   border-radius: var(--kilyxe-radius-control);
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 32px;
   height: 32px;
-  background: var(--kilyxe-action);
+  padding: 3px;
+  background: white;
   border-radius: var(--kilyxe-radius-primary);
+  flex-shrink: 0;
 }
 .site-header,
 .site-footer {

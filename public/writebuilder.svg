@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="wb08A-titulo wb08A-descripcion">
+  <title id="wb08A-titulo">WriteBuilder · Terminales · Chaflán</title>
+  <desc id="wb08A-descripcion">Los dos nodos de la W tienen esquinas recortadas a 45 grados.</desc>
+  <path fill="#00A8A0" fill-rule="evenodd" d="M40 64 52 18 64 64 52 110Z M88 64L92.174 48 116.174 48 100 110Z"/>
+  <path fill="#0753F5" fill-rule="evenodd" d="M52 110H28L11.826 48 35.826 48Z M83.956 48.497 100 110H76L62.784 59.337Z"/>
+  <path fill="#E00442" fill-rule="evenodd" d="M52 18H76L82.805 44.087 61.633 54.927Z M5 24 11 18 33 18 33 36 27 42 5 42Z M123 42 101 42 95 36 95 18 117 18 123 24Z"/>
+</svg>

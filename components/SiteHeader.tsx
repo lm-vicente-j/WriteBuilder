@@ -1,14 +1,20 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpenText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const repository = "https://github.com/lm-vicente-j/WriteBuilder";
 
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="WriteBuilder home">
-      <span className="brand-mark">
-        <BookOpenText size={20} aria-hidden />
-      </span>
+      <Image
+        src="/writebuilder.svg"
+        alt=""
+        width={32}
+        height={32}
+        className="brand-mark"
+        priority
+      />
       WriteBuilder
     </Link>
   );
