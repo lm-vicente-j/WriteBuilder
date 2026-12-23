@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-23
+
+### Changed
+
+- Applied Kilyxe DesignSys control tokens, corner radii, spacing, and fill-based focus rules in `app/globals.css`.
+- Styled the floating left module dock with square `72 × 72 px` items and Kilyxe selection states.
+- Placed the WriteBuilder SVG logo to the left of the document title alongside a two-part Kilyxe `Draft` status label in the top toolbar and landing preview.
+- Updated `ToolButton` controls with `32 px` height, constant borders, pressed feedback, and `aria-pressed` states on toggles.
+- Added a rounded white background to `app/icon.svg` and keyboard-accessible ports to `EventNode`.
+- Aligned the landing page, user guide sidebar, and studio views with Kilyxe dark styling and left-dock clearance.
+
 ## [0.3.1] - 2026-12-23
 
 ### Added
@@ -85,6 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
 
 [Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
+[0.3.2]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main

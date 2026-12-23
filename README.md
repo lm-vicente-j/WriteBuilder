@@ -6,17 +6,17 @@
 
 ## Overview
 
-The landing page pairs an interactive timeline with an editable sample. Choose **Open app** to enter the studio.
+The landing page includes an interactive preview for the timeline and prose editor. Choose **Open App** or **Launch Studio** to open the studio.
 
-- **Write** supports line numbering and live counts for lines, words and characters.
-- **Timeline** lets you add events, connect them, pan, zoom and fit the graph to the viewport.
-- **Settings** controls line numbering and grid snapping.
+- **Write** provides a serif manuscript editor with optional line numbers and live line, word, and character counts.
+- **Timeline** provides a 2D event canvas with pan, zoom, grid snapping, and drag-to-connect ports.
+- **Navigation** uses a floating left dock to switch between Dashboard, Write, Timeline, Storyboard, Characters, and Settings.
 
-The studio keeps your work in memory while you switch sections. Copy your draft to a file before you close or reload the tab. Storyboard and Characters are in development.
+Dashboard, Storyboard, Characters, and Settings are in development.
 
 ## Interface
 
-WriteBuilder follows the [Kilyxe control specifications](https://github.com/kilyxe/DesignSys/blob/main/components/controls.md). The local [token sheet](app/kilyxe.css) defines control sizes, spacing, corner radii and colors. [Global styles](app/globals.css) apply them to the dark theme. Keyboard focus changes the fill or text color while preserving layout and border geometry.
+WriteBuilder follows the [Kilyxe design guidelines](https://github.com/kilyxe/DesignSys/blob/main/docs/guidelines.md) and [control specifications](https://github.com/kilyxe/DesignSys/blob/main/components/controls.md). [Global styles](app/globals.css) define the Kilyxe dark palette, corner radii, spacing, two-part status labels, and fill-based keyboard focus states.
 
 ## Getting Started
 
