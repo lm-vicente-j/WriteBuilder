@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-23
+
+### Added
+
+- WriteBuilder SVG logo in the site header and studio toolbar.
+- WriteBuilder SVG favicon (`app/icon.svg`).
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
@@ -78,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
 
 [Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
+[0.3.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.2.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
