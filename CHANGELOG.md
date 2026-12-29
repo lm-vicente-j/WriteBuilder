@@ -1,19 +1,25 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+This log records notable changes by release. For current controls and known limitations, see the [interface inventory](docs/UI_definition.md).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Documentation
+
+- Documented the current controls by module and the planned rename from Dashboard to Work Manager.
+- Updated the Write-first architecture, including references, the character relationship map, local storage and version history.
+- Corrected the Node.js requirement and static hosting instructions.
+
 ## [0.3.2] - 2026-12-23
 
 ### Changed
 
 - Applied Kilyxe DesignSys control tokens, corner radii, spacing, and fill-based focus rules in `app/globals.css`.
-- Styled the floating left module dock with square `72 × 72 px` items and Kilyxe selection states.
-- Placed the WriteBuilder SVG logo to the left of the document title alongside a two-part Kilyxe `Draft` status label in the top toolbar and landing preview.
+- Gave each link in the floating left dock a 72 × 72 px target and Kilyxe selection states.
+- Placed the WriteBuilder SVG logo before the document title and a two-part Kilyxe `Draft` label after it in the studio toolbar and landing preview.
 - Updated `ToolButton` controls with `32 px` height, constant borders, pressed feedback, and `aria-pressed` states on toggles.
 - Added a rounded white background to `app/icon.svg` and keyboard-accessible ports to `EventNode`.
 - Aligned the landing page, user guide sidebar, and studio views with Kilyxe dark styling and left-dock clearance.
@@ -69,7 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Storyboard route (`/app/storyboard`) and corresponding navigation entry in `MenuBar`.
 - Redesigned landing page (`/`) with interactive node canvas preview, prose editor demo, and open-source navigation.
 - Characters module route (`/app/characters`) and initial studio shell (`MenuBar` and `TopToolbar` with module-specific `WriteTools` and `TimelineTools`).
-- Custom spatial Timeline node editor (`EditorCanvas`, `EventNode`, and `Edge`) with pan/zoom, centered canvas origin, configurable grid and canvas colors via `uiStore`, snap-to-grid toggle, click-to-add nodes from ports, and drag-to-connect directional edges.
+- Custom Timeline editor (`EditorCanvas`, `EventNode` and `Edge`) with a centered canvas, pan, zoom and grid snapping. The `uiStore` controls grid and canvas colors.
+- Timeline ports that add nodes on click and create directional connections on drag.
 - Write module (`/app/write`) with line numbering toggle and full-viewport editor layout.
 - Project documentation and licensing: `README.md`, `docs/TECHNICAL.md`, `docs/CONTRIBUTING.md`, and MIT `LICENSE`.
 

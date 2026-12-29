@@ -1,10 +1,20 @@
 # WriteBuilder – Technical Feature Specification
 
-> Target audience: developers implementing or extending the app.  
-> Stack baseline: Next.js (App Router) + React 19 + TypeScript + Tailwind CSS v4 + Zustand + Lucide.  
-> Current state: Write and Timeline exist in basic form; Characters route is wired but empty; Storyboard route is wired with placeholder; no real persistence or versioning yet.
+**Every word can connect to the author's narrative universe.** Write owns the text. A writer can finish a manuscript without links or connect a single phrase to a character, an event and several panels.
 
-This document is the single source of truth for the product model, module responsibilities, data shapes, and cross-module contracts. Implement against it.
+The [interface inventory](UI_definition.md) describes the current application. Write and Timeline keep edits in memory. Work Manager, Characters, Storyboard and Settings are placeholders. Persistence and versioning are planned.
+
+This specification defines the target behavior for Next.js App Router, React 19, TypeScript, Tailwind CSS 4, Zustand and Lucide. Preserve the Write editor, node canvas, navigation and visual language. Writers can start without a project wizard, mandatory editor mode or permanent inspector.
+
+| Authoritative data | Owner | Derived from that data |
+| --- | --- | --- |
+| Documents, hierarchy, anchors and annotations | Write | Reading order, excerpts and manuscript appearances |
+| Events, choices and transitions | Timeline | Chronology and possible routes |
+| Entities, aliases, relationships and state changes | Characters | Relationship map, continuity and narrative bible |
+| Visual sequences, panels, shots and adapted dialogue | Storyboard | Contact sheets, timing and source references |
+| Tags, profiles, assets and versions | Project | Cross-module queries, comparisons and exports |
+
+A confirmed edit updates the owning records together. Refresh affected lookups from that revision and queue it for autosave. Backlinks, search results and rendered outputs are rebuildable.
 
 ---
 
@@ -13,133 +23,159 @@ This document is the single source of truth for the product model, module respon
 ### feat(storage) / feat(versioning) / feat(sync) / feat(export-import)
 
 #### Goals
-- One Project is the root of truth.
-- **Local-first by default**: Instant UI updates backed by immediate background disk writes.
-- **Dual-Tier Storage Strategy**: Direct physical disk access as primary, with Origin Private File System (OPFS) as secondary fallback.
-- **Autosave on every keyup**: Zero UI lag with guaranteed persistence.
-- **Manual Git-like Snapshots via Ctrl+S**: Dedicated version-control workflow with deduplicated history graphs.
-- **Non-blocking Cloud Synchronization**: Background sync with Google Drive and Dropbox.
-- **Comprehensive Import/Export**: Interoperability with standard industry formats (Fountain, Final Draft, Markdown, DOCX, PDF, Scrivener).
-- Characters carry their own lightweight evolution history.
 
----
+- Keep editing responsive and autosave the working draft locally, including offline.
+- Use a linked folder when available and browser storage for projects started without one.
+- Let writers record, compare and recover immutable project versions through the UI.
+- Support optional background synchronization, portable backups and the export formats below.
 
-### Dual-Tier Storage Architecture: Physical Disk vs OPFS Fallback
+### Local storage and OPFS
 
-WriteBuilder adopts a two-tier local storage architecture to balance physical file ownership with universal browser compatibility:
+Both adapters use the same project layout, autosave queue and version format. Browser APIs run on the client. Each project has one active writer and one active storage location.
+
+| Location | Selection | Reopening |
+| --- | --- | --- |
+| Local folder (primary) | The writer chooses a folder through [showDirectoryPicker()](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker) with read/write access. | Recheck access before writing. If needed, ask the writer to reconnect and verify the project ID. |
+| [Origin Private File System (OPFS)](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) | For a new project without a linked folder, open `navigator.storage.getDirectory()` and use `projects/<projectId>/` under that root. | Discover projects by their manifests and reopen the last active browser project on the same origin and browser profile. |
+
+Keep a local record of the active location per project. If a linked folder becomes inaccessible, preserve pending edits and offer reconnection or export. Never silently resume from an old OPFS copy. If neither adapter is writable, label the session **In memory only**, warn before leaving and offer a download.
+
+#### Project layout
 
 ```text
-┌──────────────────────────────────────────────────────────────────┐
-│                   Active UI State (Zustand)                      │
-│                Instant In-Memory Updates (0ms lag)               │
-└─────────────────────────────────┬────────────────────────────────┘
-                                  │ (Non-blocking background stream)
-                                  ▼
-┌──────────────────────────────────────────────────────────────────┐
-│                    Storage Adapter Router                        │
-└──────────────────┬─────────────────────────────┬─────────────────┘
-                   │ [Primary]                   │ [Secondary Fallback]
-                   ▼                             ▼
-┌──────────────────────────────────────┐ ┌─────────────────────────┐
-│       File System Access API         │ │          OPFS           │
-│   Real Physical Disk (.md files)     │ │ (Private Browser Space) │
-│   + .writebuilder/ metadata DAG      │ │ Sandbox virtual storage │
-└──────────────────────────────────────┘ └────────────┬────────────┘
-                                                      │
-                                   [Prompts User Notice & Migration]
-                                   "Link Folder on Disk" Button
+Project/
+├── assets/
+├── .writebuilder/
+│   ├── project.json
+│   ├── timeline.json
+│   ├── characters.json
+│   ├── storyboard.json
+│   └── snapshots/
+│       ├── index.json
+│       ├── versions/
+│       │   └── <versionId>.json
+│       └── objects/
+│           └── <hash-prefix>/
+│               └── <hash>
+└── documents/
+    ├── 01.md
+    └── 02.md
 ```
 
-#### 1. Primary Tier: File System Access API (Direct Physical Disk Access)
-- **Mechanism**: Utilizes `showDirectoryPicker()` to gain persistent access to a user-selected folder on their actual file system (e.g. `D:\Novels\MyProject\`).
-- **File Layout**:
-  - `manuscript.md` / `chapters/` – Real, human-readable Markdown files directly accessible via Windows Explorer, macOS Finder, Obsidian, or VS Code.
-  - `.writebuilder/` – Internal project folder holding snapshot commit nodes, DAG index, and Storyboard/Character metadata (equivalent to `.git/`).
-- **Benefits**: True data ownership, portable project folders, zero lock-in, and resilience against browser cache clearing.
+Markdown files hold the working text. The project manifest (`project.json`) stores identity, schema version, title, timestamps, tags and the document hierarchy. Each document entry records its stable ID, relative path, profile, locale, anchors and annotations.
 
-#### 2. Secondary Tier: Origin Private File System (OPFS Fallback)
-- **When Active**:
-  - Browsers/platforms lacking directory picker support (e.g., Safari on iOS/macOS, Firefox, or restricted webviews).
-  - Quick-start web sessions where the user begins typing before linking a local folder.
-- **Characteristics**: Fast, virtualized, isolated filesystem sandboxed inside the browser engine.
+The entity catalog, relationship records and map positions live in `characters.json`. Store binary files under `assets/`. Keep device permissions, folder handles and sync credentials outside portable content.
 
-#### 3. User Warning & Migration Notice (When on OPFS Fallback)
-Because OPFS data is invisible in the OS file explorer and vulnerable to browser storage evictions:
-- **Persistent UI Badge / Warning Banner**:
-  > ⚠️ **Almacenamiento privado del navegador**: Tus archivos se están guardando en el sandbox del navegador (OPFS) y no en tu disco físico.  
-  > **Acción sugerida**: Botón destacado **`[Vincular carpeta en PC]`** en la barra de estado / cabecera.
-- **Seamless One-Click Migration Flow**:
-  - When the user clicks **`Vincular carpeta en PC`** and selects a local directory, the system automatically copies all OPFS manuscripts, metadata, and snapshot graphs to the physical disk and smoothly transitions the active storage adapter without data loss.
+#### Browser storage and migration
 
----
+Show **Stored in this browser** while OPFS is active. Warn that clearing site data or browser eviction can remove the project. Always offer a project backup, even when the browser lacks a folder picker.
 
-### Project On-Disk Layout
+Where supported, check quota and usage with `navigator.storage.estimate()` and request persistent storage with `navigator.storage.persist()`. Keep the warning visible if the browser denies the request.
 
----
+1. From **Link to local folder**, request read/write access through the picker. Require an empty destination to avoid overwriting existing files.
+2. Pause project mutations, drain pending writes and capture the current draft and history index.
+3. Copy the entire project, including assets, version records and referenced objects. Verify relative paths and SHA-256 hashes against the source, then reopen and validate the destination index.
+4. Only after verification, switch the active location to the folder and resume editing. Keep the inactive browser copy until the writer explicitly confirms deletion.
+5. On cancellation, permission failure, insufficient space or verification failure, keep OPFS active and resume editing there. Identify any partial destination and offer retry in an empty folder.
 
-### Storage & Saving Pipeline
+### Draft autosave
 
-### Autosave on Every Keyup (Zero-Lag Local Pipeline)
+Each edit updates Zustand immediately and queues a local write, including paste, undo, input method composition results and changes outside Write. Serialize writes per project. Coalesce pending revisions only when the newer revision includes all earlier changes. Autosave never creates a version.
 
-1. **Instant UI State (Zustand)**:
-   - Every time you type a character, your text updates instantly in the active app state (`projectStore` via Zustand) with zero UI lag.
-2. **Immediate Background Disk Write**:
-   - Simultaneously, that change is immediately written directly to the real `.md` file on your disk (or OPFS fallback) in the background.
-   - If your computer suddenly loses power or you accidentally close the tab, your physical files on disk always reflect your very last keystroke.
+Show **Saving**, **Saved** or **Save failed** alongside the location. Report **Saved** only when all writes for the latest revision have completed. Keep failed changes in memory and offer retry or export. An abrupt close can lose pending edits.
 
----
+For multi-file updates, stage the new files and retain the previous complete revision until publication succeeds. Record a recovery journal with the affected paths and expected hashes before replacing working files.
 
-### Manual Snapshot via Ctrl+S (Version-Control Workflow)
+On restart, finish a verified staged revision or recover the previous complete revision before accepting edits. If neither validates, preserve the files and offer recovery from a verified version or backup.
 
-Pressing `Ctrl+S` does not just "save" (since your typing is already auto-saved to disk); it triggers your version-control workflow:
+### Version control
 
-1. **Snapshot Modal Trigger**:
-   - Hitting `Ctrl+S` pops up a modal asking you for a **Title** and **Description**.
-2. **Frozen Graph Node Creation**:
-   - Once you submit the modal, the system captures a frozen snapshot of your workspace: it creates a new Git-like commit node in your local database, links it to your previous snapshot in the history graph (`parentId`), and deduplicates the file content so only actual changes take up space.
-3. **Deduplication Engine**:
-   - Content chunks are hashed (content-addressable storage); unchanged documents and assets reference existing block hashes across snapshots.
+#### Recording a version
 
----
+`Ctrl+S` opens the snapshot dialog. Require a nonblank title and allow an optional description and revision purpose (e.g. structure, continuity, dialogue, localization or copyedit). Canceling leaves the draft and history intact. On confirmation, capture one consistent project revision and flush its pending writes. Later edits belong to the next draft.
 
-### Cloud Synchronization (Google Drive & Dropbox)
+History is a single ordered sequence. The first version has a null `parentId`. Each subsequent version references the latest published version. Version 1 and every 50th version (50, 100, …) contain full checkpoints. The interval is configurable per project. Intermediate versions store document deltas against their immediate predecessor.
 
-1. **Non-Blocking Background Sync**:
-   - In the background, whenever you take a snapshot or connect to the internet, the app compares your local snapshot graph with Google Drive or Dropbox.
-   - It uploads only the newly created snapshot data and files, checks for remote changes, and handles version merging without blocking your typing or freezing the interface.
-2. **Conflict Resolution**:
-   - Local working keystrokes are never overwritten.
-   - Remote snapshot branches merge into the snapshot history DAG, allowing the user to inspect and switch between versions cleanly.
+#### Word and whitespace deltas
+
+Tokenize each document independently. All strategies preserve case, accents, punctuation, Unicode representation, tabs and repeated or trailing spaces. Emit each space (U+0020) and tab separately. Preserve CR, LF and CRLF as distinct line breaks, with CRLF as one unit. Concatenating tokens must reproduce the exact source.
+
+| Strategy | Boundaries inside each remaining run |
+| --- | --- |
+| `whitespace` (default) | Keep the entire run together, including punctuation. |
+| `linguistic` | Use locale-aware word boundaries for languages such as Japanese or Chinese. Attach punctuation to the preceding word, or the next when leading. |
+| `grapheme` | Use extended grapheme clusters when reliable word boundaries are unavailable. |
+
+Record the strategy, locale and segmenter version per document in each snapshot. For linguistic and grapheme modes store the ordered UTF-8 token lengths with full text.
+
+Replay deltas against the parent's saved tokens, retaining inserted tokens verbatim. Never resegment historical text during replay. A strategy, locale or segmenter change starts a full record for that document. For comparison across strategies, tokenize both reconstructed texts with the same comparison settings.
+
+Use Myers diff on the token sequences for both storage and comparison. Line numbers are a display preference only. Combine adjacent operations of the same kind. `KEEP` copies and consumes a count of source tokens, `DELETE` consumes without copying and `INSERT` emits literal tokens without consuming input. A replacement deletes then inserts.
+
+```text
+V1  El bosque era oscuro.
+V2  El bosque era muy oscuro.
+
+KEEP   6             ["El", " ", "bosque", " ", "era", " "]
+INSERT ["muy", " "]
+KEEP   1             ["oscuro."]
+```
+
+The lists beside `KEEP` illustrate the copied text. Store only the count. Reject invalid counts, reads beyond the source and operations that leave source tokens unconsumed. Compare arbitrary versions by reconstructing each and running the same diff. Make changed whitespace visible in the comparison.
+
+#### Objects, publication and recovery
+
+- Store immutable objects by SHA-256 of their exact bytes. Use the first two hexadecimal digits as the directory prefix and the full digest as the filename. Encode text in UTF-8 and serialize JSON deterministically with sorted object keys and preserved array order. Reuse identical objects.
+- Each version references a complete ordered document manifest. Match documents by ID across renames and moves. Store full text for checkpoints and new documents, a delta for changed documents and an unchanged marker for inherited text. Omit deleted documents from that version.
+- Reference anchors and annotations, project metadata, timeline, characters, storyboard and assets by hash so unchanged data is shared.
+- Write and verify objects first, then the immutable version record. Publish the updated ordered index last, retaining the previous valid index until completion. On failure, keep the previous history visible and offer retry. Unindexed records are incomplete writes.
+- To read a version, load the nearest checkpoint at or before it and replay subsequent manifests in order. Verify parent links, object hashes and each resulting document hash. Stop on missing or corrupt data, identify the affected version and offer a verified checkpoint or backup. Never overwrite a draft during reconstruction.
+
+#### Preview and restore
+
+History lists titles, dates and descriptions. Preview any version read-only or compare two versions or a version and the draft. Show added and removed documents and identify changed modules alongside text differences.
+
+**Restore as draft** asks before replacing unversioned edits, including autosaved changes. Canceling preserves the draft. Confirming loads the verified content through autosave and keeps the active location, sync settings and history intact.
+
+Only a subsequent confirmed `Ctrl+S` appends a version. Its parent is always the latest entry, even after restoring an older draft.
+
+### Cloud synchronization (Google Drive and Dropbox)
+
+When enabled, compare ordered version IDs and record hashes after publication or reconnection. If one history is an exact prefix of the other, transfer missing records and objects in the background and verify them before publishing the extended index. Remote updates leave the working draft untouched.
+
+If the histories diverge, pause synchronization and offer to save the remote project as an independent copy with its own local identity and sync disabled. Preserve both originals. Recheck the remote index before publishing to avoid overwriting concurrent updates.
 
 ---
 
 ### Export & Import Engine
 
-Interoperability with conventional formats and professional writing applications:
+#### Export formats
 
-#### Export Formats:
 - **Markdown (`.md`)**: Clean raw text with frontmatter metadata and companion folder bundles (compatible with Obsidian, Logseq, iA Writer, Typora).
-- **Screenplay Formats**:
+- **Screenplay Formats**
   - **Fountain (`.fountain`)**: Plain-text screenplay standard for screenwriters.
   - **Final Draft XML (`.fdx`)**: Industry standard for film and television production.
-- **Document Formats**:
+- **Document Formats**
   - **PDF (`.pdf`)**: Formatted manuscript, standard screenplay layout, or multi-panel Storyboard Contact Sheets.
-  - **Word / OpenDocument (`.docx`)**: Formatted manuscripts for editors and publishers.
-- **Storyboard / Comic Exports**:
+  - **Word, OpenDocument and EPUB (`.docx`, `.odt`, `.epub`)**: Formatted manuscripts for editors and publishers.
+- **Storyboard / Comic Exports**
   - Printable Storyboard PDF sheets with shot thumbnails, camera directions, and dialogue.
   - CSV / JSON Shot Lists for production budgeting and animatic pipelines.
   - Compressed image archive (`.zip`) containing individual frame renders.
-- **Project Backup (`.writebuilder` / `.json`)**: Full bundle containing all documents, characters, timeline beats, and snapshot history DAG.
+- **Interactive and localized scripts**: JSON for route definitions and CSV for dialogue keyed by source ID and locale.
+- **Project Backup (`.writebuilder` / `.json`)**: Full bundle containing the complete working draft, profiles, anchors, entity catalog, relationship map, Timeline, Storyboard, assets, the ordered index, version records and all referenced objects.
 
-#### Import Capabilities:
-- **Markdown Vaults / Files (`.md`)**: Single files or folders parsed into chapters and sections.
+#### Import formats
+
+- **Project bundle**: Validate the manifest, ordered history and referenced objects before opening in a separate location. Preserve the existing project on failure.
+- **Markdown Vaults / Files (`.md`)**: Single files or folders parsed into documents and sections.
 - **Fountain (`.fountain`)**: Automatically parsed into Write scenes, sluglines, and characters.
 - **Final Draft (`.fdx`)**: Imports script elements, scenes, scene numbers, and character tags.
 - **Scrivener Projects (`.scriv` / XML)**: Import folder hierarchies, synopsis cards, and notes.
 
 ---
 
-#### Core data shapes (TypeScript-oriented)
+### Core data shapes (TypeScript-oriented)
 
 ```ts
 type ProjectId = string;
@@ -152,60 +188,108 @@ interface Project {
   updatedAt: string;
   schemaVersion: number;      // for migrations
 
-  script: ScriptDocument;
+  documents: NarrativeDocument[];
+  profiles: FormatProfile[];
   timeline: TimelineDocument;
   storyboard: StoryboardDocument;
-  characters: Character[];
+  characters: EntityCatalog;
+  tags: Tag[];
+  assets: Record<EntityId, { path: string; hash: Hash }>;
   storageConfig: StorageConfig;
   syncConfig?: SyncConfig;
 }
 
 interface StorageConfig {
-  adapter: "file-system-access" | "opfs";
+  adapter: "file-system-access" | "opfs" | "memory";
   rootDirectoryName?: string;
-  isFallback: boolean;        // true if running on OPFS fallback
-  hasUnmigratedData: boolean;
+  hasRetainedOpfsCopy: boolean;
+  saveState: "pending" | "saved" | "failed" | "unavailable";
 }
 
-interface ScriptDocument {
-  content: string;            // plain text or markdown manuscript
-  annotations: ScriptAnnotation[];
-  history: ScriptSnapshot[];
+interface DocumentMeta {
+  id: EntityId;
+  parentId: EntityId | null;
+  order: number;
+  kind: string;
+  title: string;
+  path: string;
+  profileId?: EntityId;
+  locale: string;
+  translationOf?: EntityId;
+  sourceTextHash?: Hash;
+  segmentation: "whitespace" | "linguistic" | "grapheme";
+  segmenterVersion: string;
+}
+
+interface NarrativeDocument extends DocumentMeta {
+  content: string;
+  anchors: Anchor[];
+  annotations: AnnotationLink[];
+}
+
+interface Tag {
+  id: EntityId;
+  name: string;
 }
 
 interface TimelineDocument {
   nodes: EventNode[];
   edges: TimelineEdge[];
+  entryIds: EntityId[];
+  variables: Record<string, Value>;
 }
 
 interface StoryboardDocument {
-  scenes: StoryboardScene[];
+  sequences: { id: EntityId; title: string; scenes: StoryboardScene[] }[];
 }
 
-interface Character {
-  id: EntityId;
-  name: string;
-  source: CharacterSource;    // current definition
-  history: CharacterVersion[]; // evolution
-  relations: CharacterRelation[];
+interface EntityCatalog {
+  entities: NarrativeEntity[];
+  relations: EntityRelation[];
+  changes: StateChange[];
+  mapPositions: Record<EntityId, { x: number; y: number }>;
+}
+
+type Hash = string; // SHA-256 hex
+type Token = string; // one exact segment
+type DeltaOp =
+  | { op: "KEEP" | "DELETE"; count: number }
+  | { op: "INSERT"; tokens: Token[] };
+
+interface SnapshotIndex {
+  projectId: ProjectId;
+  checkpointInterval: number; // default 50
+  versions: { id: EntityId; recordHash: Hash }[]; // oldest first
 }
 
 interface SnapshotNode {
   id: EntityId;
   projectId: ProjectId;
-  parentId: EntityId | null;     // DAG link to previous snapshot
-  title: string;                 // commit title (from Ctrl+S modal)
-  description?: string;          // optional description/notes
-  createdAt: string;             // ISO
-  contentHash: string;           // SHA-256 for deduplication
-  payload: ProjectSnapshotPayload; // deduplicated content block references or full payload
+  parentId: EntityId | null;
+  title: string;
+  description?: string;
+  createdAt: string; // ISO
+  purpose?: string;
+  checkpoint: boolean;
+  payload: ProjectSnapshotPayload;
 }
 
+type DocumentSnapshot = DocumentMeta & {
+  annotationsHash: Hash; // anchors and outgoing annotations
+  textHash: Hash; // reconstructed UTF-8 text, also the object key for full text
+} & (
+  | { storage: "full"; tokenLengthsHash?: Hash }
+  | { storage: "delta"; deltaHash: Hash } // object containing DeltaOp[]
+  | { storage: "unchanged" }
+);
+
 interface ProjectSnapshotPayload {
-  script: ScriptDocument;
-  timeline: TimelineDocument;
-  storyboard: StoryboardDocument;
-  characters: Character[];
+  metadataHash: Hash; // project fields, profiles and shared tags
+  documents: DocumentSnapshot[];
+  timelineHash: Hash;
+  storyboardHash: Hash;
+  charactersHash: Hash;
+  assets: Record<EntityId, { path: string; hash: Hash }>;
 }
 
 interface SyncConfig {
@@ -216,7 +300,10 @@ interface SyncConfig {
 }
 
 interface ExportRequest {
-  format: "markdown" | "fountain" | "final-draft" | "pdf" | "docx" | "storyboard-pdf" | "project-bundle";
+  profileId?: EntityId;
+  documentIds?: EntityId[];
+  locale?: string;
+  format: "markdown" | "fountain" | "final-draft" | "epub" | "odt" | "csv" | "json" | "zip" | "pdf" | "docx" | "storyboard-pdf" | "project-bundle";
   includeAnnotations?: boolean;
   includeStoryboard?: boolean;
   includeCharacters?: boolean;
@@ -227,6 +314,18 @@ interface ImportRequest {
   sourceData: string | ArrayBuffer;
 }
 ```
+
+#### Acceptance criteria (planned storage and history)
+- [ ] Paste, undo and edit offline. Reopen the latest completed draft with no extra versions. Simulate interrupted writes and verify recovery of a complete revision.
+- [ ] Reopen two OPFS projects independently. Simulate quota exhaustion and revoked folder access. Pending edits remain exportable and the UI never reports a failed write as saved.
+- [ ] Migrate a browser project and compare all files and history. Cancel, select a nonempty folder or interrupt copying and verify OPFS remains active. Successful migration retains the original until confirmed deletion.
+- [ ] Cancel the snapshot dialog and reject an empty title. Confirm a valid title with or without notes and verify exactly one new entry.
+- [ ] Round-trip insertions, deletions and replacements, including empty documents, punctuation, accents, repeated spaces, tabs, mixed line endings and trailing whitespace. Changing only a space highlights only that token.
+- [ ] Replay Spanish, Japanese, Chinese, mixed-script and emoji changes after switching segmenters. Verify exact source hashes without loading the original segmenter.
+- [ ] Reconstruct every version through version 51, including document moves, additions and removals. Verify checkpoints at 1 and 50 and object reuse for identical data.
+- [ ] Interrupt publication or corrupt a delta. Verify the preceding valid history remains readable and failed reconstruction leaves the draft intact.
+- [ ] Restore V1 while V3 is latest. Cancel once to preserve edits, then confirm and verify history still ends at V3. Confirming `Ctrl+S` creates V4 with V3 as parent.
+- [ ] Round-trip a project backup. Sync matching prefixes without replacing the draft. Divergent histories pause sync and allow a separate copy.
 
 ---
 
@@ -239,64 +338,129 @@ interface ImportRequest {
 - Footer status bar.
 - Contextual toolbar actions (line numbers, tagging stub).
 
-#### Required behaviour
+#### Required behavior
 
 **Core editing & Real-Time Autosave**
 - Distraction-minimized writing surface.
 - Line numbers toggle (already present).
 - Live word / character / line counts.
-- Preserve existing visual language (serif for body, amber caret, zinc chrome).
-- Zero-lag keystroke propagation to Zustand store and parallel non-blocking disk sync.
+- Keep the serif text, coral caret and dark Kilyxe surfaces.
+- Immediate Zustand updates and ordered background autosave.
 
-**Mentions (`@`)**
-- Trigger: typing `@`.
-- Autocomplete from current project’s `characters` (name matching, multi-word supported).
-- On confirm, insert a structured mention, not raw text.
-- Stored as annotation:
+**Write-first workflow**
+
+Writers can draft, revise, autosave and version an entire manuscript without creating a node, character or shot. A passage can reference an existing planning node or be linked later during revision. Moving a node on the Timeline canvas never rearranges prose. Write owns the manuscript and its annotations. The other modules own their respective entities.
+
+### Documents and format profiles
+
+Start with one untitled document. Any document can contain text and ordered children. Use stable IDs, acyclic parent links and unique relative Markdown paths. Moving a document changes its parent and sibling order while retaining its anchors. A chapter, episode, quest, page, treatment or custom unit uses this same contract.
+
+Keep author organization separate from delivery. Resolve an explicit export order first, otherwise traverse the hierarchy in sibling order with parents before children. A project may combine profiles. Use the requested export profile, otherwise inherit the nearest document or ancestor profile, falling back to General.
 
 ```ts
-interface ScriptAnnotation {
+interface FormatProfile {
   id: EntityId;
-  type: "mention" | "timeline-marker" | "storyboard-marker";
-  start: number;          // character offset
-  end: number;
-  payload: {
-    characterId?: EntityId;
-    nodeId?: EntityId;
-    shotId?: EntityId;
-  };
+  kind: string;
+  direction: "ltr" | "rtl" | "vertical-rl" | "vertical-lr";
+  metric: "words" | "characters" | "pages";
+  rules: Record<string, string>;
 }
 ```
 
-- Hover → peek card (name + short summary + optional current state).
-- Click → navigate to Character Source mode (or focus Graph if last used).
-- Context menu: “Open in Graph”, “Show appearances in Timeline”, etc.
-- Rename of character must rewrite all matching annotations.
+| Profile | Writing and delivery conventions |
+| --- | --- |
+| General, novel, light novel, web novel | Free prose, chapters, serialized installments, illustrations, ruby readings and emphasis. Markdown, EPUB, DOCX or PDF. |
+| Screenplay, film, anime | Scene headings, action, speaker cues and dialogue. Apply the chosen script conventions at export to Fountain, FDX or PDF. |
+| Television and series | Season, episode and optional act hierarchy. Export individual scripts or a selection with shared continuity. |
+| Manga and comics | Pages, reading order, panel descriptions, balloons and sound effects. Produce a panel script or dialogue list. |
+| Webtoon | Continuous vertical sequence and spacing. Export sections without changing panel identity. |
+| Game narrative and visual novel | Quests, dialogue, choices, variables, visual cues and endings. Export structured JSON or dialogue CSV with stable IDs. |
 
-**Timeline & Storyboard linking (lightweight v1)**
-- User can create a marker from a selection or caret position that points to an existing or new Timeline node or Storyboard shot.
-- Visual indicator in the gutter or subtle underline for linked ranges.
-- From the marker: jump to the corresponding Timeline node or Storyboard shot.
-- From a Timeline node or Shot: “Open linked script section” jumps back and highlights.
+Profiles guide formatting and validation. Assign block roles such as heading, action, dialogue or caption to anchored ranges. Preserve unknown roles on import and report unsupported formatting before export. Never rewrite prose to adapt it automatically.
 
-**Future-friendly note**
-- The current textarea is sufficient for a first usable version with offset-based annotations.  
-- Plan migration path to a rich editor (TipTap / Lexical / ProseMirror) when annotation density or inline rendering becomes painful. Keep the data model annotation-based so the switch is mostly a view change.
+Keep locale, writing direction, panel reading order and segmentation independent. Allow custom profiles. Record ruby readings and emphasis on anchors so plain text remains readable. Allow IME composition to finish before interpreting triggers. Use profile-aware word or character counts and compute page counts only for a defined layout.
+
+**Localization.** A translation is a separate document with its own text, anchors, locale and profile. Record the source document ID and its text hash at translation time. Align passages through explicit anchor links, allowing splits and combinations.
+
+Flag changed sources for review without overwriting translations. Export the selected locale and report missing translations. Compare and restore translations through the same project versions.
+
+### Inline references
+
+Use the existing Write view and Timeline canvas. These actions require no additional screen, sidebar or toolbar control.
+
+| Trigger | Target or action | On explicit confirmation |
+| --- | --- | --- |
+| `@Elena` | Character | Insert the visible name and attach a mention. |
+| `#Traición` | Project tag | Apply the tag to the saved selection or the caret as a point annotation. Consume the query. |
+| `[[La carta]]` | Internal reference to a Timeline node, Storyboard shot, entity, document or passage | Link the selection, or insert the chosen title as linked text at the caret. |
+| `/` | Write action | Invoke an existing action such as tagging a passage or linking a node. The action itself creates no reference. |
+
+Keep typed text literal until confirmation. Escape, unmatched queries and ordinary Markdown such as `# Heading` never create links. Preserve the original selection when invoking a command on selected text.
+
+Treat the confirmed edit and annotation as a single undo step. Disambiguate targets by kind and context before linking. A writer can also link existing words without changing their spelling.
+
+**Tagging and the Timeline node view**
+
+Select a passage in Write and open **Tagging** to apply or remove one or more project tags. With no selection, show the tags at the caret and let the writer browse their uses. The Timeline node inspector uses the same picker and catalog. Creating or renaming a tag in either place updates both views.
+
+For example, tag a paragraph and two events with “The missing key”. Selecting that tag shows the matching passages and nodes. Choosing a result highlights the passage or focuses the node. Sharing a tag groups related material without creating direct links between every pair. Use an anchor reference to link a specific passage to a specific event.
+
+**Character and inline autocomplete**
+
+- Use the **Character** action to search the project's characters at the current insertion point. Typing `@` at the start of text or after whitespace or opening punctuation opens the same picker inline. An address like `ana@example.org` stays literal.
+- Match multi-word names as the writer types. Show a short identifying detail for duplicate names. Arrow keys move through matches, Enter or a click confirms, and Escape dismisses the picker without altering the text. Leave unmatched input intact.
+- Confirming `@Ana M` for Ana María replaces the query with `Ana María` and records her ID on that range. The Character action inserts the same name and annotation at the saved selection. Return focus just after the name. Plain Markdown contains only the visible prose.
+- Hover for a brief character summary. Open a mention to inspect its Source or Graph. From Characters, select a manuscript appearance to reopen the document and highlight the mention.
+- Match canonical names and aliases. When linking “her brother” to Marcos, keep those exact words. A rename updates only mentions explicitly bound to the canonical name. Keep aliases, free wording, translations and published versions intact.
+
+### Persistent anchors and overlapping references
+
+```ts
+interface Anchor {
+  id: EntityId;
+  start: number; // inclusive UTF-16 offset in this document
+  end: number;   // exclusive, equal to start for a point
+  quote: string;
+  before: string;
+  after: string;
+  status: "resolved" | "unresolved";
+}
+
+type Target = {
+  kind: "entity" | "relation" | "event" | "shot" | "document" | "anchor" | "tag";
+  id: EntityId;
+};
+
+type AnnotationLink = { id: EntityId; anchorId: EntityId } & (
+  | { kind: "reference"; target: Target; label: "canonical" | "literal" }
+  | { kind: "block"; role: string; speakerId?: EntityId }
+  | { kind: "ruby" | "emphasis"; value: string }
+);
+```
+
+Each anchor belongs to one document and has a project-wide ID. One anchor can carry multiple links. Nested and overlapping anchors are valid. A whole paragraph may point to two panels while a single word links to a character and a prop. Removing one association preserves the others.
+
+- Transform ranges in the same edit as the text. Shift following ranges, include interior insertions and exclude insertions exactly outside the span. Never split a grapheme. Preserve identities on explicit moves and allocate fresh IDs for copies.
+- Refresh the quote and nearby context after edits. Direct edits to a bound name switch it to literal wording. If its text disappears, mark the range unresolved. Explicit unlinking removes the chosen link.
+- After an external edit, verify the saved range and context. Recover a displaced span only from a unique quote and context match. For point anchors use both neighbors. Keep ambiguous or missing matches unresolved and exclude them from confirmed appearances.
+- Treat text and reference updates as one undo and autosave unit. Resolve positions from anchors independently of VCS token counts. A restored snapshot uses its own anchor records.
 
 #### Toolbar / UI
-- Keep existing “Líneas” and “Tagging” buttons.
-- Tagging can later open a side panel of active mentions / linked nodes.
-- Status bar remains the place for counts, autosave disk status indicator (`Guardado en disco` / `⚠️ Almacenamiento en navegador (OPFS)`), and “Escribiendo…” state.
+- Preserve the Write layout and its **Líneas** and **Tagging** controls. Expose character lookup through `@`. Preserve the selection and scroll position while a picker is open.
+- Show counts, typing activity, storage location and save status in the status bar. Offer **Link to local folder** when supported and **Export backup** for browser projects.
 
-#### Acceptance criteria (dev)
-- [ ] Keystrokes update Zustand store with 0ms UI lag and write to local disk (or OPFS fallback) in background.
-- [ ] OPFS fallback mode renders clear warning notice with working `[Vincular carpeta en PC]` migration action.
-- [ ] `Ctrl+S` pops up the Snapshot modal rather than standard browser save.
-- [ ] Submitting Snapshot modal records title, description, and deduplicated snapshot node in history graph.
-- [ ] `@` triggers character autocomplete drawn from live project data.
-- [ ] Mentions survive rename of the character.
-- [ ] Clicking a mention opens the correct Character view.
-- [ ] At least one direction of Write ↔ Timeline / Storyboard marker works.
+#### Acceptance criteria (Write)
+
+- [ ] Move an episode containing nested, overlapping anchors. Check that all links survive. Duplicate the same wording externally and verify ambiguous recovery requires review.
+- [ ] Complete Japanese IME input, add a ruby reading and export in vertical layout. Verify the original text and linked IDs survive.
+- [ ] Translate one passage into two linked passages. Revise the source and verify the translation is flagged and remains unchanged.
+- [ ] Tag a passage and a node from either picker. Rename the tag and navigate to both results. Removing one assignment leaves the other intact.
+- [ ] **Character** and `@` resolve the same multi-word name to the same ID. Escape, unmatched text and email addresses preserve the prose.
+- [ ] Edit before a tagged mention, undo, reload and restore a snapshot. Verify the highlighted text, tag catalog and character IDs correspond to the selected revision.
+- [ ] Rename a character and verify linked mentions still resolve.
+- [ ] Click a mention and verify that Characters opens the correct record.
+- [ ] Confirm each inline trigger, undo it and verify both prose and references. Cancel each trigger and verify no link was created. Markdown headings remain intact.
+- [ ] Write and save a chapter without nodes. Later link two passages to the same node and return to each from its backlinks. Repeat with a Storyboard shot.
 
 ---
 
@@ -305,134 +469,134 @@ interface ScriptAnnotation {
 ### feat(timeline)
 
 #### Current baseline
-- Custom pan/zoom canvas (`EditorCanvas`).
-- `EventNode` with left/right ports, drag, snap-to-grid.
-- Bezier `Edge`s.
-- Hard-coded sample nodes; no real project data yet.
-- Toolbar stubs: Add Event, Auto layout, Filters, Fit, Snap.
 
-#### Required evolution
+The [Timeline canvas](UI_definition.md#timeline) starts with two sample nodes joined by a Bézier curve. Writers can pan, zoom, drag nodes and use the left and right ports to add or connect events. Snap works. Add Event, Auto layout, Filters and Fit currently log clicks only.
 
-**Richer EventNode**
+### Planning and reverse outlining
+
+Use the same pan, zoom, snap, fit, drag and port interactions for both workflows. A writer may plan an event and link it later, or select an existing passage in Write and create a linked node during revision. Keep the passage in Write. The event title and synopsis remain independently editable.
+
+| Dimension | Authority |
+| --- | --- |
+| Writing organization | Document hierarchy and sibling order |
+| Audience order | Ordered delivery selection and passage positions |
+| Story chronology | Explicit event time or relative order, including simultaneous events |
+| Canvas placement | Node coordinates |
+| Interactive progression | Enabled transitions for the current route |
+| Screen time | Timed Storyboard shots |
+
+Dragging nodes never changes chronology, routes or the manuscript. An earlier event can be revealed late and linked from multiple episodes. Unknown chronology stays unspecified.
 
 ```ts
+type Value = string | boolean | number;
 interface EventNode {
   id: EntityId;
   position: { x: number; y: number };
-  title: string;                 // short
-  description?: string;          // longer notes
-  type: EventType;               // "plot" | "character-beat" | "revelation" | "transition" | ...
-  linkedCharacters: LinkedCharacter[];
-  storyboardSceneId?: EntityId;  // optional linked storyboard scene
-  // optional script link
-  scriptRange?: { start: number; end: number } | { markerId: EntityId };
-  // optional evolution payload
-  causesChange?: {
-    characterId: EntityId;
-    note: string;                // “at this point…”
-  };
+  title: string;
+  description?: string;
+  type: string; // event, scene, beat, revelation, decision, dialogue, condition, outcome, custom
+  chronology?: number;
+  tagIds: EntityId[];
+  linkedCharacters: { characterId: EntityId; role?: string; stateNote?: string }[];
+  storyboardSceneId?: EntityId;
 }
 
-interface LinkedCharacter {
-  characterId: EntityId;
-  role?: string;                 // “protagonist”, “witness”, etc.
-  stateNote?: string;
+interface TimelineEdge {
+  id: EntityId;
+  sourceId: EntityId;
+  targetId: EntityId;
+  kind: "next" | "causes" | "requires" | "reveals" | "foreshadows" | "parallel"
+      | "choice" | "alternative" | "returns-to";
+  label?: string;
+  when?: { variable: string; equals: Value }[];
+  set?: Record<string, Value>;
 }
-
-type EventType = "plot" | "character-beat" | "revelation" | "transition" | string;
 ```
 
-**Visual rules**
-- Node appearance varies by `type` (colour / icon / border).
-- Linked characters appear as chips or small avatars on the node.
-- Clicking a chip focuses the Character (Source or Graph).
-- “Character beat” nodes can create / update an entry in that character’s `history`.
+**Interactive stories.** Only `next`, `choice`, `alternative` and `returns-to` advance a route. Other edges describe narrative relationships.
 
-**Interactions to implement**
-- Add node from toolbar or from port click (already partially there).
-- Drag character from Characters module (or a palette) onto a node → adds to `linkedCharacters`.
-- Filters (toolbar): by type, by character, “show only arcs of character X”.
-- Fit-to-screen and snap-to-grid remain.
-- Auto-layout is optional polish; not blocking.
+Declare starting variables and entry nodes in Timeline. Test all conditions against the current state and apply assignments only on the chosen transition. Support loops, converging routes and multiple endings. Keep traversal state separate from authored defaults.
 
-**Canvas contract**
-- Keep the existing hand-rolled pan/zoom + port interaction model.
-- Replace hard-coded `initialNodes` / `initialEdges` with live data from `projectStore.timeline`.
-- All mutations participate in automatic keystroke/state persistence and Ctrl+S snapshots.
+Report dangling edges, undeclared variables, type mismatches and unreachable nodes from declared entries. Never execute author-supplied code. A route has no effect on VCS ancestry.
+
+**Plot threads.** Reuse the Write tag picker on nodes. Filter by type, participant or tag. For a tag such as “Missing key”, collect tagged passages in reading order and related events in chronology, retaining events without text. Direct links and tag membership remain independent. Open a passage from a node, or focus its node from Write.
 
 #### Acceptance criteria
-- [ ] Nodes are persisted in the Project and restored on load.
-- [ ] Node has title, type, description, and linked characters.
-- [ ] Linking a character is possible and visible.
-- [ ] Filter by character works.
-- [ ] A character-beat node can write into that character’s evolution history.
-- [ ] Bidirectional jump with Write markers works in at least one direction.
+
+- [ ] Draft an episode, link two passages to a new revelation and place it earlier in chronology. Move the node and verify both text and reading order are unchanged.
+- [ ] Trace a tagged subplot across episodes and filter it by character. Reopen the project and verify node positions, ports and links.
+- [ ] Test a choice with two outcomes, a return loop and a common ending. Check that one route cannot change another route's state or create a project version.
 
 ---
 
 ## 3. Characters Module
 
-### feat(characters)
+### Shared entities and Source
 
-#### Goals
-- Not classical cards or flat lists.
-- Hybrid: Graph overview + Source document for deep work.
-- Characters are a living “codebase” that Write, Timeline, and Storyboard reference.
-- Evolution is first-class.
+Characters owns a project-wide catalog. Support characters, locations, objects, organizations, creatures, concepts, abilities, factions and custom kinds. Source is the editable record for identity, names, appearance, role, personality, backstory, visual references and author-defined properties.
 
-#### Modes
-
-**Graph mode (default overview)**
-- Spatial canvas of characters (same interaction language as Timeline: pan/zoom, nodes, edges).
-- Nodes = characters.
-- Edges = typed relations (`CharacterRelation`).
+A character is an entity of kind `character`. All dialogue, participation and mention IDs resolve against this catalog.
 
 ```ts
-interface CharacterRelation {
+interface NarrativeEntity {
+  id: EntityId;
+  kind: string;
+  name: string;
+  aliases: { text: string; locale?: string }[];
+  sections: Record<string, string>;
+  properties: Record<string, Value>;
+  assetIds: string[];
+}
+
+interface EntityRelation {
   id: EntityId;
   sourceId: EntityId;
   targetId: EntityId;
-  type: string;                 // "family" | "rival" | "secret" | "ally" | ...
+  type: string;
+  direction: "directed" | "symmetric";
   note?: string;
-}
-```
-
-- Click character → focus / open Source mode.
-- Drag to create relations (ports or similar).
-- Visual density should stay tool-like, not decorative.
-
-**Source mode**
-- Focused document for one character.
-- Structured sections (editable):
-  - Core (name, role, appearance notes…)
-  - Personality / traits
-  - Backstory
-  - Visual references (later)
-  - **Evolution / Appearances** — list of Timeline nodes and Storyboard shots where this character appears or has a `causesChange` entry, plus the notes.
-- Version history of the character itself (list of `CharacterVersion`).
-- Editing the source creates a new history entry when the change is meaningful.
-
-```ts
-interface CharacterSource {
-  sections: Record<string, string>;
+  fromEventId?: EntityId;
+  untilEventId?: EntityId;
+  evidenceAnchorIds: EntityId[];
 }
 
-interface CharacterVersion {
+interface StateChange {
   id: EntityId;
-  createdAt: string;
-  label?: string;
-  sourceSnapshot: CharacterSource;
-  triggeredByNodeId?: EntityId;
+  entityId: EntityId;
+  eventId: EntityId;
+  property: string;
+  value: Value;
+  evidenceAnchorIds: EntityId[];
 }
 ```
+
+### Character relationship map
+
+Use the planned Characters Graph mode for the map and Source for details. Start with characters and allow linked entities as context. Display one node per entity ID. Persist its canvas position independently of Timeline. Selecting a node opens its Source. Following an appearance or relationship citation returns to the exact passage in Write.
+
+- Connect two characters through their ports. Assign a type, direction, optional note, event interval and supporting passages. Allow multiple distinct bonds between the same people. Reject duplicate records with the same endpoints, direction, type and interval. Treat reversed endpoints as equivalent for symmetric bonds.
+- Store each relationship once. A directed link such as “mentors” has an outgoing and an incoming reading. A symmetric link such as “siblings” is visible from either person. Shared tags and co-appearance never establish a bond automatically.
+- Focus on one character's connections, filter by type or event and trace a connection to its sources. Editing either endpoint's view updates the same record. Removing a bond preserves the people and cited prose. Flag missing endpoints for repair.
+- Keep past bonds when a relationship changes. For example, Elena and Marcos remain siblings while their alliance ends at the betrayal. Record the end of the alliance and start a separate rivalry at that event. Earlier scenes still resolve to the earlier map.
+
+### Evolution, knowledge and continuity
+
+Separate revisions of an author's text from changes inside the story. Source history compares entity records in project versions. In-world evolution starts from initial properties and applies explicit changes at events, including acquired knowledge. Mentioning a secret does not establish that every participant knows it.
+
+For a chosen event, apply changes through that point in chronological order, or in visited order for an explicit interactive route. Relationship intervals include their start and exclude their end. Omitted bounds are open.
+
+Keep conflicting or unordered changes indeterminate until the writer resolves them. Avoid revealing later facts in earlier contexts. Present authored facts separately from textual mentions and scene participation.
+
+**Narrative bible.** Derive a project or episode reference from Source records, aliases, relations, episode summaries, timelines, visual references and linked passages. Use the requested version and event context. Keep the underlying records editable in their owning modules. Rebuild the bible after restore.
+
+**Unlinked mentions.** Find possible names and aliases in unlinked prose. Keep candidates separate from backlinks. Confirm the intended entity before creating an annotation, especially for duplicate names, pronouns and translated aliases.
 
 #### Acceptance criteria
-- [ ] Graph shows characters and typed relations.
-- [ ] Source mode shows structured content + Evolution list.
-- [ ] Evolution list is populated from Timeline character-beats / linked nodes and Storyboard appearances.
-- [ ] Edits to Source create history entries.
-- [ ] Character is referenceable from Write, Timeline, and Storyboard.
-- [ ] No classical card grid or flat list as the primary UI.
+
+- [ ] Link “her brother” and a localized alias to the same character. Rename the character and verify literal wording and earlier versions survive.
+- [ ] Create a directed mentorship and symmetric sibling bond. Verify direction, duplicate prevention, filtering, map layout persistence and navigation to evidence in Write.
+- [ ] Compare the map and knowledge before and after a betrayal, then on a route that skips it. Restore an earlier version and verify the bible, map and citations together.
+- [ ] Remove a relationship and confirm its cited text and characters remain. Delete an endpoint and verify the unresolved record cannot attach to a namesake.
 
 ---
 
@@ -440,18 +604,26 @@ interface CharacterVersion {
 
 ### feat(storyboard)
 
-#### Goals
-- Unified visual script & pacing surface for screenwriters, animators, and visual storytellers (manga / comics / storyboarding).
-- Bridge textual action and dialogue with spatial visual composition and temporal duration (animatic pacing).
-- Sequence ➔ Scene/Page ➔ Shot/Panel hierarchy.
+### Visual adaptation
 
-#### Core data shapes
+A sequence contains scenes, pages or continuous strips. A visual unit may exist before its source text. Connect many passages to one visual unit or distribute one passage across several units through Write anchors. Preserve the text when a unit moves or is removed.
+
+| Medium | Unit and order | Delivery checks |
+| --- | --- | --- |
+| Film and animation | Shots or cuts in playback order | Sum known durations and identify untimed units. |
+| Comics and manga | Panels in authored reading order | Keep page breaks, balloon order and left-to-right or right-to-left direction. |
+| Webtoon | Panels and vertical gaps | Preserve spacing and reading order across export slices. |
+| Visual novel and games | Background, character and dialogue cues | Resolve the associated Timeline event on the selected route. |
+
+Dialogue can quote a source anchor, use authored text, or preserve an adaptation alongside its source. Require an anchor or adapted text. Prefer the adaptation when present. Flag a missing source and retain any adaptation. Editing the storyboard must never silently replace the manuscript.
+
+### Core data shapes
 
 ```ts
 interface StoryboardScene {
   id: EntityId;
   title: string;                 // e.g. "INT. DINER - NIGHT" or "Page 14 - Battle"
-  type: "screenplay-scene" | "comic-page" | "custom";
+  type: "screenplay-scene" | "comic-page" | "vertical-strip" | "visual-novel" | "custom";
   order: number;
   aspectRatio: AspectRatio;      // default aspect ratio for shots in scene
   readingDirection?: "ltr" | "rtl" | "vertical"; // for comic/manga/webtoon pages
@@ -465,29 +637,33 @@ interface ShotNode {
   sceneId: EntityId;
   order: number;
   title?: string;                // e.g. "Shot 1A"
-  
+
   // Visual framing & camera
-  shotType: ShotType;            // "WS" | "MS" | "CU" | "ECU" | "POV" | "OTS" | "Custom"
-  cameraMovement: CameraMovement;// "Static" | "Pan" | "Tilt" | "Dolly" | "Tracking" | "Handheld" | "Zoom"
-  durationSeconds: number;       // for pacing & animatic playback (e.g. 3.5)
-  thumbnailUrl?: string;         // sketch, placeholder, or uploaded board
-  
+  kind: "shot" | "cut" | "panel" | "cue";
+  verticalGap?: number;
+  assetIds: EntityId[];
+  shotType?: ShotType;            // "WS" | "MS" | "CU" | "ECU" | "POV" | "OTS" | "Custom"
+  cameraMovement?: CameraMovement;// "Static" | "Pan" | "Tilt" | "Dolly" | "Tracking" | "Handheld" | "Zoom"
+  durationSeconds?: number;       // for pacing & animatic playback (e.g. 3.5)
+  thumbnailAssetId?: EntityId;
+
   // Narrative & sound
   actionDescription: string;
   dialogue: ShotDialogue[];
   audioNotes?: string;           // SFX, Foley, music, or onomatopoeia
-  
+
   // Cross-links
   linkedCharacters: EntityId[];  // characters on-screen or speaking
   timelineNodeId?: EntityId;     // associated beat
-  scriptRange?: { start: number; end: number };
+  // Linked passages are derived from Write annotations.
 }
 
 interface ShotDialogue {
   id: EntityId;
   characterId?: EntityId;
-  characterName: string;
-  text: string;
+  characterName?: string;
+  sourceAnchorId?: EntityId;
+  adaptedText?: string;
   type: "dialogue" | "voice-over" | "off-screen" | "caption" | "thought";
 }
 
@@ -518,7 +694,8 @@ type CameraMovement = "Static" | "Pan" | "Tilt" | "Dolly" | "Tracking" | "Crane"
 - [ ] Shot cards support customizable aspect ratios and camera metadata.
 - [ ] Dialogue blocks in shots support `@` character mentions and link to Character records.
 - [ ] Reordering shots via drag and drop updates sequence order cleanly.
-- [ ] Animatic timeline calculates total scene duration accurately.
+- [ ] Animatic timing distinguishes untimed shots from zero duration. A static panel requires no camera settings.
+- [ ] Export a right-to-left page and a vertical strip referencing the same passage. Reorder panels and edit adapted dialogue without changing Write.
 
 ---
 
@@ -526,23 +703,43 @@ type CameraMovement = "Static" | "Pan" | "Tilt" | "Dolly" | "Tracking" | "Crane"
 
 ### feat(links)
 
-This is not a separate screen; it is the contract that makes the four modules a unified system.
+Write is the starting point for drafting and the return destination for manuscript references. Keep the existing module views and Timeline nodes.
 
 | Direction                 | Mechanism                              | Behaviour |
 |---------------------------|----------------------------------------|-----------|
-| Write → Character         | `@` mention + annotation               | Autocomplete, hover peek, click → Source/Graph |
-| Write → Timeline          | Marker / scriptRange on EventNode      | Jump both ways, visual indicator |
-| Write → Storyboard        | Marker / scriptRange on ShotNode       | Split view sync, jump both ways |
-| Timeline → Character      | `linkedCharacters` + chips             | Click chip → Character; filter canvas by character |
-| Timeline → Character evo  | `causesChange` on node                 | Writes into `Character.history` |
+| Write ↔ Characters        | **Character** or `@` + character ID | Insert a mention, inspect the character and return to an appearance |
+| Write ↔ Timeline          | **Tagging** + shared tag IDs | Browse tagged passages and nodes in either direction |
+| Write ↔ Timeline | Anchor targeting an event ID | Follow the event or return to any linked passage |
+| Write ↔ Storyboard | Anchor targeting a shot ID | Resolve shot and manuscript links in both directions |
+| Write ↔ Write | Document or anchor ID | Open the document or trace references back to their sources |
+| Timeline → Character      | `linkedCharacters` + chips             | Open the character or filter the canvas by participant |
+| Timeline → Entity state  | `StateChange.eventId` | Resolve changes and knowledge at that event |
 | Timeline → Storyboard     | `storyboardSceneId` on EventNode       | Jump to corresponding scene/page storyboard |
 | Storyboard → Character    | `linkedCharacters` & `ShotDialogue`    | Tracks appearances and dialogue history in Source |
 | Storyboard → Timeline     | `timelineNodeId` on ShotNode           | Jump to event beat in timeline canvas |
 | Character → Timeline      | Appearances list in Source             | Jump to node(s) |
 | Character → Storyboard    | Shot appearances list in Source        | Jump to shot(s) |
-| Character → Character     | `relations` in Graph                   | Typed edges |
+| Characters ↔ Write | Relationship evidence anchors | Inspect a bond and return to its supporting prose |
+| Character ↔ Character | Shared relation ID | Resolve direction and validity at the selected event |
 
-All references must use stable `EntityId`s, never display names, so renames stay consistent.
+Keep one tag catalog in `projectStore.tags`. A passage stores one annotation per assigned tag and a node stores unique tag IDs. Removing an assignment affects only that target. Derive tag results and character appearances from document annotations and node references. Rebuild these lookups on load or restore. Only explicit character mentions count as manuscript appearances.
+
+#### Backlinks
+
+A backlink answers “Where is this referenced?” for a specific target. For example, if two paragraphs mention Elena and one event lists her as a witness, her backlinks contain two manuscript occurrences and one event participation. A passage tagged with the same theme as the event has no implicit link to it.
+
+- Store each outgoing reference at its source using stable IDs. For manuscript references the source is a document ID, anchor ID and annotation ID. Only the document owns the current range. Nodes and shots can therefore link back to many passages without copying offsets.
+- Derive an in-memory index keyed by target kind and ID. Each result identifies its source, reference kind and occurrence. Include explicit module references such as node participants, character relations and shot dialogue. Exclude plain name matches, navigation history and derived backlinks.
+- Resolve excerpts and positions from the current draft. Order manuscript results by document order and offset, followed by other module results grouped by kind. Following a result opens the source and restores its selection or caret. Preserve the original Write location for the return trip.
+- Update affected entries on edits, undo, unlinking and deletion. If a target disappears, retain the visible prose and flag the reference as unresolved. Never silently redirect to a same-named entity. Removing the source removes its outgoing references.
+- Rebuild the index from the selected revision on load, import or restore. Keep version previews isolated from the draft. Exclude the derived index from autosave, snapshots and exports. Project backups preserve the source annotations and entity links.
+
+#### Acceptance criteria for backlinks
+
+- [ ] Link two namesakes by ID. Rename one, edit text before its mention and verify that each backlink still selects the right occurrence.
+- [ ] Remove one of several links to a node, undo and reload. Check counts and positions at each step, including after a document reorder.
+- [ ] Delete a referenced target and create one with the same name. Verify the original link remains unresolved and the prose survives.
+- [ ] Preview an older version, then restore it as a draft. Verify each view resolves only its own references and plain Markdown contains no internal identifiers.
 
 ---
 
@@ -550,50 +747,53 @@ All references must use stable `EntityId`s, never display names, so renames stay
 
 ### feat(shell)
 
-Already present and should be preserved:
-- Left floating `MenuBar`: Dashboard · Write · Timeline · Storyboard · Characters · Settings.
-- Contextual `TopToolbar` that changes per route.
-- Dark zinc + amber visual language.
-- Layout that keeps the active module full-height under the toolbar.
+Preserve the [studio shell](UI_definition.md#studio-shell). The floating dock links to Work Manager, Write, Timeline, Storyboard, Characters and Settings. Work Manager keeps the `/app` route currently labeled Dashboard.
+
+Use the dark Kilyxe palette and [control rules](UI_definition.md#kilyxe-control-rules). Each module fills the space below the contextual toolbar. Settings uses the full viewport height.
 
 #### State ownership
-- `uiStore` → presentation only (snap, colours, line numbers, active storyboard view mode, snapshot modal open/close).
-- `projectStore` → all durable content, local file handle, storage adapter state, history DAG, and sync status.
+
+- `uiStore` owns presentation preferences such as snapping, colors and line numbers. Planned additions include the active picker, saved selection, tag filters, storyboard view and snapshot dialog state.
+- The planned `projectStore` owns durable content, the ordered snapshot index and runtime access to the local file handle, storage adapter and sync status.
 
 ---
 
 ## 7. Implementation Order (recommended)
 
-1. **feat(storage & autosave)** – Project model + Zustand project store + File System Access API (Primary) & OPFS (Fallback with UI Warning/Migration) + Ctrl+S Snapshot modal & DAG history.
-2. **feat(export-import)** – Exporters (Markdown, Fountain, FDX, PDF, DOCX) and importers (Fountain, Scrivener, FDX, Markdown folders).
-3. **feat(write)** – Wire existing editor to project store; add annotation layer + `@` autocomplete.
-4. **feat(timeline)** – Replace hard-coded nodes with live data; enrich EventNode shape; character linking + filters.
-5. **feat(storyboard)** – Scene/Shot data model; grid view; script sync split view; animatic duration preview.
-6. **feat(characters)** – Graph + Source dual mode; relations; evolution list fed by Timeline and Storyboard.
-7. **feat(links)** – Close the loops (markers, chips, jumps, rename propagation).
-8. **feat(sync)** – Background snapshot sync with Google Drive and Dropbox.
+1. **Project and storage.** Define document identity, ordering, anchor ownership and portable manifests. Verify local autosave, OPFS recovery and version replay before enabling sync.
+2. **Write.** Connect the current editor to documents, tags, the entity catalog, inline references, backlinks and undo. Verify a complete manuscript works alone.
+3. **Timeline.** Connect planning and reverse outlining to the live node canvas. Add semantic edges, chronology, thread queries and interactive routes.
+4. **Characters.** Build Source and the relationship map on shared IDs. Derive appearances, state, knowledge and the narrative bible from the selected revision and story context.
+5. **Storyboard.** Connect panels, timed shots, route cues and dialogue to Write anchors. Exercise both text-first and visual-first workflows.
+6. **Delivery.** Verify profiles, import, translation alignment, project backup and export against representative works. Add optional sync after portable history passes round-trip tests.
+
+### End-to-end reference project
+
+1. In Write, enter “Elena gave her brother the key.” Link “her brother” to Marcos and “the key” to an object.
+2. Cite the passage as evidence of the sibling relationship. Link it to a handoff node and two panels.
+3. Add a choice that skips the handoff. Verify that ownership changes only on the route through the handoff. Elena and Marcos remain siblings on both routes.
+4. Restore a snapshot and confirm that each link returns to the original wording.
 
 ---
 
 ## 8. Out of scope for this version
 
-- Real-time Google Docs-style simultaneous multi-cursor typing (OT/CRDT). Local-first snapshot sync is the chosen paradigm.
-- Full git command-line interface (version control is abstracted through the Ctrl+S Snapshot modal & history DAG).
+- Simultaneous multi-cursor editing (OT/CRDT). Synchronize local snapshots instead.
+- VCS command-line interface, branches, staging, checkout and merges. All version operations use the application UI.
 - AI auto-generation of entire scripts or art.
 - Classical character card grids or spreadsheet views.
 - Mobile-first redesign (desktop tool density is intentional).
 
 ---
 
-## 9. Open decisions (do not invent silently)
+## 9. Open decisions
 
-- Exact set of default `EventType` values.
+Confirm these choices before implementing them.
+
+- Default event type presets for each profile.
 - Exact set of default relation types.
 - Exact set of default `ShotType` and `CameraMovement` options.
 - OAuth token storage format for Google Drive and Dropbox (local encrypted storage vs session).
 - Default PDF template layouts for Screenplay vs Storyboard Contact Sheet.
 
----
-
-*End of technical specification.*  
-Implement against the data shapes and acceptance criteria above. When in doubt, prefer the spatial, reference-based model over isolated CRUD screens.
+Use the data contracts and acceptance checks above. Preserve spatial navigation and links between records when choosing how to present data.
