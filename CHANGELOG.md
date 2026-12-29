@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-29
+
 ### Documentation
 
 - Documented the current controls by module and the planned rename from Dashboard to Work Manager.
 - Updated the Write-first architecture, including references, the character relationship map, local storage and version history.
-- Corrected the Node.js requirement and static hosting instructions.
+- Added testing and maintenance guides. Documented the Node.js requirement and static hosting instructions.
 
 ## [0.3.2] - 2026-12-23
 
@@ -103,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolved 20 dependency vulnerabilities reported by `npm audit` (2 critical, 8 high, 9 moderate, 1 low) by upgrading Next.js to `16.5.0` and applying `npm audit fix` across transitive packages (`cross-spawn`, `postcss`, `sharp`, `brace-expansion`, `browserslist`, `js-yaml`, `nanoid`, `source-map-js`, `zod`, `minimatch`, `baseline-browser-mapping`, `@humanfs/node`, and `@babel/core`).
 
 [Unreleased]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
+[0.3.3]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.2]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.1]: https://github.com/lm-vicente-j/WriteBuilder/commits/main
 [0.3.0]: https://github.com/lm-vicente-j/WriteBuilder/commits/main

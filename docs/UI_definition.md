@@ -1,6 +1,6 @@
 # WriteBuilder interface
 
-This inventory describes the controls in the WriteBuilder 0.3.2 source. **Work Manager** is the new name for the studio entry at `/app`. The dock and user guide still display **Dashboard**. The route stays the same.
+This inventory describes the controls in the WriteBuilder 0.3.3 source. **Work Manager** is the new name for the studio entry at `/app`. The dock and user guide still display **Dashboard**. The route stays the same.
 
 Use this document to check what a writer can do today. The [technical specification](TECHNICAL.md) describes planned behavior. A **stub** accepts input but only logs the action. A **placeholder** is a route or section without working tools. The application currently opens no custom dialogs, floating windows or context menus.
 

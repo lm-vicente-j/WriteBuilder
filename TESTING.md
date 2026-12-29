@@ -2,7 +2,7 @@
 
 Based on [Kilyxe project standard **1.0.0**](https://github.com/kilyxe/infrastructure/blob/9f9aa53330ae8117f339c7d11071f64ca950149d/templates/project/TESTING.md) · 2026-12-25
 
-WriteBuilder 0.3.2 runs in the browser. Test the landing page preview,
+WriteBuilder 0.3.3 runs in the browser. Test the landing page preview,
 Write and Timeline. Use synthetic text throughout. Reloading clears
 the draft and graph edits. See [Maintenance](MAINTENANCE.md) for release checks.
 

@@ -7,7 +7,7 @@ Based on [Kilyxe project standard **1.0.0**](https://github.com/kilyxe/infrastru
 | Detail | WriteBuilder |
 | --- | --- |
 | Source and issues | [lm-vicente-j/WriteBuilder](https://github.com/lm-vicente-j/WriteBuilder) · [main](https://github.com/lm-vicente-j/WriteBuilder/tree/main) · [GitHub Issues](https://github.com/lm-vicente-j/WriteBuilder/issues) |
-| Current version | 0.3.2 · [Changelog](CHANGELOG.md) · MIT [license](LICENSE) |
+| Current version | 0.3.3 · [Changelog](CHANGELOG.md) · MIT [license](LICENSE) |
 | Toolchain | Node.js ≥20.9, npm, Next.js 16.5.0, React 19.2.7, TypeScript 5, Tailwind CSS 4 and Zustand 5 |
 | Dependency and version files | [package.json](package.json) and [package-lock.json](package-lock.json). Use `npm ci` for clean installs. |
 | Distribution | [Static export](next.config.ts) in `out/`. Hosting provider, public URL and automated deployment are unspecified. |
